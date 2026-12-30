@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>The Archer Family Story · Archer, Krueger, Lasagna &amp; Dunn</title>
+<meta name="description" content="The Archer, Krueger, Lasagna and Dunn family story: five sourced stories, a family tree back 14 generations, a map of where each generation lived, the records, and questions for the family.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{
+  --paper:#f6ecd8; --paper2:#fbf5e8; --card:#fffaf0; --ink:#3a2a1c; --ink2:#5c4632; --muted:#7d6750;
+  --line:#d9c6a3; --line2:#c4a97c; --gold:#a67c3d; --gold2:#c9a35f; --burgundy:#6b2d2a; --burgundy2:#8a3f38;
+  --green:#3f6b45; --greenbg:#e3ecd9; --amber:#9a6a12; --amberbg:#f6e8c6; --blue:#3d5578; --bluebg:#e0e6ef; --grey:#6f665c; --greybg:#ece5d8;
+  --shadow:0 10px 30px rgba(80,55,25,.12), 0 2px 6px rgba(80,55,25,.08);
+  --serif:"Cormorant Garamond","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --body:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255,250,235,.9), transparent 60%),
+    radial-gradient(ellipse at 90% 30%, rgba(190,150,90,.12), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(120,90,50,.018) 0 2px, transparent 2px 5px),
+    var(--paper);}
+a{color:var(--burgundy);text-decoration-thickness:1px;text-underline-offset:2px}
+a:hover{color:var(--burgundy2)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;color:#f8efdc;text-align:center;
+  background:radial-gradient(ellipse at 50% -10%, #7a4a2e 0%, #4a2c1c 45%, #2e1b12 100%);
+  padding:54px 20px 46px;border-bottom:6px double var(--gold2)}
+.hero::before,.hero::after{content:"";position:absolute;inset:14px;border:1px solid rgba(214,180,120,.45);pointer-events:none}
+.hero::after{inset:20px;border-color:rgba(214,180,120,.2)}
+.hero .orn{width:min(420px,80%);height:34px;margin:0 auto 10px;display:block;color:var(--gold2)}
+.hero .kicker{font-family:var(--sans);letter-spacing:.32em;text-transform:uppercase;font-size:12px;color:#e3c892;margin:0 0 8px}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(42px,8vw,84px);line-height:1;margin:0 0 10px;letter-spacing:.01em;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero .lines{font-family:var(--serif);font-style:italic;font-size:clamp(19px,3vw,28px);color:#f0dcb4;margin:0 0 18px}
+.hero .lines span{padding:0 .35em;color:var(--gold2)}
+.hero .sub{font-family:var(--sans);font-size:13.5px;letter-spacing:.06em;color:#e6d3b0;margin:0}
+.stats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:26px}
+.stat{min-width:140px;padding:10px 18px;border:1px solid rgba(214,180,120,.45);border-radius:10px;background:rgba(255,240,210,.06)}
+.stat b{display:block;font-family:var(--serif);font-size:34px;line-height:1;color:#f6e3bb;font-weight:600}
+.stat small{display:block;font-family:var(--sans);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#dcc49a;margin-top:4px}
+.stat em{display:block;font-style:italic;font-size:13px;color:#cdb48a;margin-top:2px}
+
+/* TABS */
+.tabbar{position:sticky;top:0;z-index:1000;background:rgba(246,236,216,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line2);box-shadow:0 4px 14px rgba(80,55,25,.08)}
+.tabs{display:flex;gap:6px;max-width:1180px;margin:0 auto;padding:8px 12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-height:48px;padding:8px 16px;border:1px solid transparent;border-radius:999px;background:transparent;cursor:pointer;
+  font-family:var(--sans);font-size:14.5px;font-weight:600;letter-spacing:.04em;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background .2s,color .2s}
+.tab svg{width:18px;height:18px;flex:none}
+.tab:hover{background:rgba(166,124,61,.12)}
+.tab[aria-selected="true"]{background:linear-gradient(180deg,#7a3a33,#5c2622);color:#fbefd6;border-color:#4a1d1a;box-shadow:0 3px 10px rgba(90,40,30,.3)}
+.panel{display:none;padding:34px 0 60px;animation:fade .35s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}html{scroll-behavior:auto}}
+
+.sec-head{text-align:center;margin:0 0 26px}
+.sec-head .eyebrow{font-family:var(--sans);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin:0 0 4px}
+.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(32px,5vw,48px);margin:0;line-height:1.05;color:var(--burgundy)}
+.sec-head p{max-width:720px;margin:10px auto 0;color:var(--ink2);font-style:italic}
+.flourish{display:block;width:220px;height:18px;margin:10px auto 0;color:var(--gold)}
+
+/* STORIES */
+.note{border:1px solid var(--line2);border-left:5px solid var(--gold);background:var(--paper2);padding:12px 16px;border-radius:8px;margin:0 auto 28px;max-width:860px;font-size:15.5px;color:var(--ink2)}
+.stories{display:grid;gap:30px}
+.story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);position:relative}
+.story::after{content:"";position:absolute;inset:8px;border:1px solid rgba(166,124,61,.28);border-radius:10px;pointer-events:none}
+.story:nth-child(even) .art{order:2}
+.art{position:relative;min-height:280px;background:#efe1c4}
+.art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art .num{position:absolute;top:16px;left:16px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(46,27,18,.78);color:#f6e3bb;font-family:var(--serif);font-size:26px;border:1px solid var(--gold2);z-index:2}
+.story-body{padding:30px 34px 28px;position:relative;z-index:1}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{font-family:var(--sans);font-size:12px;letter-spacing:.06em;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--paper2);color:var(--ink2)}
+.chip.era{background:#f3e3c2;border-color:#d8b97e;color:#6b4a1c}
+.story h3{font-family:var(--serif);font-weight:600;font-size:clamp(27px,3.4vw,38px);line-height:1.08;margin:0 0 12px;color:var(--burgundy)}
+.story p{margin:0 0 12px}
+.story blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--gold);background:#f8efdc;font-style:italic;color:#4d3826;border-radius:0 8px 8px 0}
+.story blockquote cite{display:block;font-style:normal;font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-top:6px;letter-spacing:.03em}
+sup.cite{font-family:var(--sans);font-size:11px;line-height:0;margin-left:1px}
+sup.cite a{text-decoration:none;color:var(--burgundy);font-weight:700;padding:0 1px}
+.sources{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2);font-family:var(--sans);font-size:13px;color:var(--muted)}
+.sources ol{margin:4px 0 0;padding-left:20px}
+.sources li{margin:2px 0}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-proven{color:var(--green);background:var(--greenbg);border-color:#9fbd98}
+.s-likely{color:var(--amber);background:var(--amberbg);border-color:#dcbd74}
+.s-testimony{color:var(--blue);background:var(--bluebg);border-color:#a3b3cc}
+.s-unknown{color:var(--grey);background:var(--greybg);border-color:#c3b8a6;border-style:dashed}
+
+/* TREE */
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 18px}
+.legend div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink2)}
+.legend .badge{margin-bottom:6px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.toolbar .lbl{font-family:var(--sans);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.pill{min-height:42px;padding:7px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);cursor:pointer;font-family:var(--sans);font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.pill .dot{width:10px;height:10px;border-radius:50%}
+.pill[aria-pressed="false"]{opacity:.55;text-decoration:line-through}
+.pill.action{background:#f3e3c2}
+.tree-zoomwrap{position:relative}
+.tree-hint{font-family:var(--sans);font-size:13px;color:var(--muted);margin:0 0 8px}
+.tree-scroll{overflow:auto;border:1px solid var(--line2);border-radius:14px;background:
+  radial-gradient(ellipse at center, #fdf8ec 0%, #f3e6cc 100%);box-shadow:inset 0 0 40px rgba(140,100,50,.08);max-height:82vh;-webkit-overflow-scrolling:touch}
+.tree-canvas{position:relative;margin:0 auto}
+.tree-canvas svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.links path{fill:none;stroke:#8a6a3e;stroke-width:2;stroke-linecap:round}
+.links path.ft{stroke-dasharray:2 5}
+.links path.lk{stroke-dasharray:7 5}
+.gen-label{position:absolute;left:6px;font-family:var(--sans);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9a8264;white-space:nowrap}
+.tnode{position:absolute;width:176px;min-height:92px;background:var(--card);border:1px solid var(--line2);border-top:4px solid var(--grey);border-radius:10px;padding:7px 9px 8px;box-shadow:0 3px 8px rgba(80,55,25,.12);cursor:pointer;text-align:left;transition:transform .15s,box-shadow .15s}
+.tnode:hover{transform:translateY(-2px);box-shadow:0 8px 16px rgba(80,55,25,.18)}
+.tnode.st-proven{border-top-color:var(--green)}
+.tnode.st-likely{border-top-color:#c8962e}
+.tnode.st-testimony{border-top-color:var(--blue)}
+.tnode.st-unknown{border-top-color:#a89c8a;border-style:dashed;border-top-style:solid;background:#f7f1e4}
+.tnode .nm{font-family:var(--serif);font-weight:700;font-size:17.5px;line-height:1.05;color:#3a2618;display:block}
+.tnode .dt{display:block;font-size:12.5px;color:var(--ink2);margin-top:3px}
+.tnode .rl{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.04em;color:var(--muted);margin-top:2px}
+.tnode .badge{margin-top:5px;font-size:9.5px;padding:1px 7px}
+.tnode .tog{position:absolute;right:-11px;top:-11px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);background:#fbf3e0;color:var(--burgundy);font-family:var(--sans);font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15);padding:0}
+.tnode.alex{background:linear-gradient(180deg,#7a3a33,#5c2622);border-color:#4a1d1a}
+.tnode.alex .nm,.tnode.alex .dt,.tnode.alex .rl{color:#fbefd6}
+.couple-bar{position:absolute;height:3px;background:#8a6a3e;border-radius:2px}
+
+dialog.detail{border:none;padding:0;border-radius:16px;max-width:560px;width:calc(100% - 28px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog.detail::backdrop{background:rgba(40,25,12,.55)}
+.detail .dh{padding:20px 22px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#f8edd6,#fffaf0);border-radius:16px 16px 0 0}
+.detail .dh h3{font-family:var(--serif);font-size:30px;margin:4px 0 2px;line-height:1.05;color:var(--burgundy)}
+.detail .db{padding:16px 22px 22px}
+.detail dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:0 0 12px;font-size:15.5px}
+.detail dt{font-family:var(--sans);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.detail dd{margin:0}
+.detail .close{position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:var(--card);font-size:22px;cursor:pointer}
+.detail{position:relative}
+
+/* MAP */
+.map-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:18px;align-items:start}
+#map{height:560px;border-radius:14px;border:1px solid var(--line2);box-shadow:var(--shadow);background:#e9dcc2;z-index:1}
+.leaflet-tile-pane{filter:sepia(.45) saturate(.75) brightness(1.03)}
+.pin{width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#6b2d2a;border:2px solid #f6e3bb;box-shadow:0 3px 8px rgba(0,0,0,.35);display:grid;place-items:center}
+.pin span{transform:rotate(45deg);color:#fbefd6;font-family:var(--sans);font-weight:700;font-size:13px}
+.pin.sel{background:#b8862f;transform:rotate(-45deg) scale(1.2)}
+.pin.dim{opacity:.45}
+.place-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow)}
+.place-card h3{font-family:var(--serif);font-size:30px;margin:6px 0 8px;line-height:1.05;color:var(--burgundy)}
+.place-card dl{display:grid;grid-template-columns:92px 1fr;gap:6px 10px;margin:10px 0;font-size:15.5px}
+.place-card dt{font-family:var(--sans);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:4px}
+.place-card dd{margin:0}
+.timeline{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 10px 10px;box-shadow:var(--shadow)}
+.timeline h3{font-family:var(--serif);font-size:26px;margin:0 0 6px 12px;color:var(--burgundy)}
+.tl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px 8px 6px}
+.tl{position:relative;display:flex;gap:10px;min-width:max-content;padding-top:6px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:27px;height:3px;background:linear-gradient(90deg,#c9a35f,#8a6a3e);border-radius:2px}
+.tl-item{position:relative;width:150px;flex:none;border:none;background:transparent;cursor:pointer;text-align:center;padding:0 4px 6px;border-radius:10px}
+.tl-item .n{position:relative;z-index:1;margin:6px auto 8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#6b2d2a;color:#fbefd6;border:2px solid #f6e3bb;font-family:var(--sans);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.tl-item[aria-pressed="true"] .n{background:#b8862f;transform:scale(1.12)}
+.tl-item[aria-pressed="true"]{background:#f8edd6}
+.tl-item .e{display:block;font-family:var(--sans);font-size:12px;color:var(--gold);letter-spacing:.04em}
+.tl-item .p{display:block;font-family:var(--serif);font-weight:700;font-size:17px;line-height:1.1;color:#3a2618;margin-top:2px}
+.tl-item .g{display:block;font-size:12.5px;font-style:italic;color:var(--muted);margin-top:2px}
+.fallback{display:none}
+.map-offline .fallback{display:block}
+.map-offline #map{display:none}
+.place-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.place-list li button{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.place-list .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#6b2d2a;color:#fbefd6;font-family:var(--sans);font-weight:700}
+.place-list b{font-family:var(--serif);font-size:19px;display:block;line-height:1.1}
+.place-list small{color:var(--muted)}
+
+/* RECORDS */
+.rec-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.search{flex:1 1 260px;min-height:48px;padding:10px 16px 10px 42px;border-radius:999px;border:1px solid var(--line2);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237d6750' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 15px center no-repeat;font:inherit;font-size:16px;color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{min-height:46px;padding:8px 16px;border:none;background:transparent;cursor:pointer;font-family:var(--sans);font-size:14px}
+.seg button[aria-pressed="true"]{background:#6b2d2a;color:#fbefd6}
+.count{font-family:var(--sans);font-size:13px;color:var(--muted)}
+.rec-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.rec-table th{font-family:var(--sans);font-size:12px;letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:12px 14px;background:#f1e2c4;color:#5c3f1e;border-bottom:1px solid var(--line2)}
+.rec-table td{padding:13px 14px;border-bottom:1px solid #eadcc0;vertical-align:top;font-size:15.5px}
+.rec-table tr:last-child td{border-bottom:none}
+.rec-table td.rn{font-family:var(--serif);font-weight:700;font-size:18px;color:var(--gold);width:40px}
+.rec-table a.rec-link{font-weight:600}
+.conflicts{margin-top:30px}
+.conflicts h3,.sub-h{font-family:var(--serif);font-size:30px;color:var(--burgundy);margin:0 0 6px}
+.conflicts ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.conflicts li{background:var(--card);border:1px solid var(--line);border-left:5px solid #b5651d;border-radius:10px;padding:11px 14px;font-size:15.5px}
+.conflicts li b{color:#7a3a12}
+
+/* QUESTIONS */
+.q-list{list-style:none;counter-reset:q;padding:0;margin:0;display:grid;gap:12px}
+.q-list li{counter-increment:q;display:grid;grid-template-columns:48px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 2px 6px rgba(80,55,25,.07)}
+.q-list li::before{content:counter(q);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:24px;font-weight:700;color:#f6e3bb;background:radial-gradient(circle at 35% 30%,#8a3f38,#5c2622);border:2px solid var(--gold2)}
+.q-list .who{display:inline-block;font-family:var(--sans);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.q-list p{margin:0}
+.next{margin-top:30px}
+.next ol{padding-left:22px}
+.next li{margin:8px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.next li::marker{font-family:var(--serif);font-weight:700;color:var(--burgundy);font-size:20px}
+
+footer{border-top:6px double var(--gold2);background:#2e1b12;color:#e6d3b0;text-align:center;padding:30px 20px;font-size:14.5px}
+footer .orn{width:200px;height:20px;color:var(--gold2);margin:0 auto 8px;display:block}
+footer p{margin:4px 0}
+
+@media (max-width:860px){
+  .story{grid-template-columns:1fr}
+  .story:nth-child(even) .art{order:0}
+  .art{min-height:0;aspect-ratio:16/9}
+  .story-body{padding:22px 20px 20px}
+  .legend{grid-template-columns:repeat(2,1fr)}
+  .map-layout{grid-template-columns:1fr}
+  #map{height:400px}
+}
+@media (max-width:350px){ .tab{font-size:12px;padding:8px 2px} }
+@media (max-width:700px){
+  body{font-size:16.5px}
+  .hero{padding:40px 16px 34px}
+  .tabs{gap:3px;padding:7px 6px}
+  .tab{flex:1 1 0;padding:8px 4px;font-size:13px;letter-spacing:.01em;gap:4px}
+  .tab svg{display:none}
+  .rec-table,.rec-table tbody,.rec-table tr,.rec-table td{display:block;width:100%}
+  .rec-table thead{display:none}
+  .rec-table tr{padding:12px 14px;border-bottom:1px solid #eadcc0;position:relative}
+  .rec-table td{padding:3px 0;border:none}
+  .rec-table td.rn{position:absolute;right:12px;top:10px;width:auto;opacity:.6}
+  .rec-table td[data-l]::before{content:attr(data-l);display:block;font-family:var(--sans);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .detail dl,.place-card dl{grid-template-columns:1fr;gap:2px}
+  .detail dt,.place-card dt{padding-top:8px}
+  .legend{grid-template-columns:1fr 1fr;font-size:13px}
+}
+@media print{
+  .tabbar,.toolbar,.rec-controls{display:none}
+  .panel{display:block!important}
+  .tree-scroll{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="orn" viewBox="0 0 420 34" aria-hidden="true"><path d="M10 17h150M260 17h150" stroke="currentColor" stroke-width="1"/><path d="M170 17c10-12 22-12 30 0-8 12-20 12-30 0zM250 17c-10-12-22-12-30 0 8 12 20 12 30 0z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="210" cy="17" r="5" fill="currentColor"/><circle cx="160" cy="17" r="2.5" fill="currentColor"/><circle cx="260" cy="17" r="2.5" fill="currentColor"/></svg>
+  <p class="kicker">A family history · fourteen generations</p>
+  <h1>The Archer Family Story</h1>
+  <p class="lines">Archer <span>✦</span> Krueger <span>✦</span> Lasagna <span>✦</span> Dunn</p>
+  <p class="sub">1577 – 2026 · England · Northern Ireland · Germany · Italy · Utah · California</p>
+  <div class="stats">
+    <div class="stat"><b>14</b><small>Generations</small><em>back to c. 1577 Dorset</em></div>
+    <div class="stat"><b>21</b><small>Records gathered</small><em>free public sources</em></div>
+    <div class="stat"><b>4</b><small>Family lines</small><em>6 countries traced</em></div>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="Sections">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-stories" aria-controls="stories" aria-selected="true" data-tab="stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 19a2.5 2.5 0 0 1 2.5-2.5H20"/></svg>Stories</button>
+    <button class="tab" role="tab" id="tab-tree" aria-controls="tree" aria-selected="false" data-tab="tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="4.5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 6.5V12M5 17v-5h14v5"/></svg>Family Tree</button>
+    <button class="tab" role="tab" id="tab-map" aria-controls="map" aria-selected="false" data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Map</button>
+    <button class="tab" role="tab" id="tab-records" aria-controls="records" aria-selected="false" data-tab="records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>Records</button>
+    <button class="tab" role="tab" id="tab-questions" aria-controls="questions" aria-selected="false" data-tab="questions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 16h.01"/></svg>Questions</button>
+  </div>
+</nav>
+
+<main>
+<!-- ================= STORIES ================= -->
+<section class="panel active wrap" id="stories" role="tabpanel" aria-labelledby="tab-stories">
+  <div class="sec-head">
+    <p class="eyebrow">Five stories from the records</p>
+    <h2>Stories Worth Passing Down</h2>
+    <svg class="flourish" viewBox="0 0 220 18" aria-hidden="true"><path d="M0 9h85M135 9h85" stroke="currentColor"/><path d="M92 9c5-6 11-6 15 0-4 6-10 6-15 0zM128 9c-5-6-11-6-15 0 4 6 10 6 15 0z" fill="none" stroke="currentColor"/><circle cx="110" cy="9" r="2.5" fill="currentColor"/></svg>
+    <p>Every fact in these five stories comes from a record, cited right beside it. Leads that are not yet proven are kept in the Family Tree and Records tabs instead.</p>
+  </div>
+
+  <div class="stories">
+    <article class="story">
+      <div class="art">
+        <span class="num">I</span>
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: a sealed will and a sailing ship">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d3a6"/><stop offset="1" stop-color="#c9a877"/></linearGradient></defs>
+          <rect width="400" height="300" fill="url(#g1)"/>
+          <circle cx="320" cy="70" r="34" fill="#f3e2b8" opacity=".8"/>
+          <path d="M0 200c60-40 110-30 160-10s120 10 240-30v140H0z" fill="#a98a58" opacity=".55"/>
+          <path d="M0 235c80-25 150-10 220 0s120-10 180-20v85H0z" fill="#8c6d42" opacity=".5"/>
+          <g transform="translate(62 55) rotate(-6)"><rect width="190" height="200" rx="4" fill="#fbf3df" stroke="#b89a66" stroke-width="2"/>
+            <path d="M22 40h146M22 58h146M22 76h120M22 94h146M22 112h100M22 130h140" stroke="#8a6a3e" stroke-width="2" opacity=".55"/>
+            <text x="95" y="26" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#6b2d2a" font-style="italic">Last Will · 1614</text>
+            <circle cx="140" cy="165" r="20" fill="#8a2f2a"/><circle cx="140" cy="165" r="14" fill="none" stroke="#c9605a" stroke-width="1.5"/>
+            <path d="M134 160c4-5 9-4 10 1s-4 8-9 6" fill="none" stroke="#e9b3a8" stroke-width="1.5"/>
+          </g>
+          <g transform="translate(250 150)">
+            <path d="M0 70h120l-14 26H16z" fill="#4a2c1c"/>
+            <path d="M58 0v70M58 6 20 62h38zM62 10l44 52H62z" fill="#f6ecd8" stroke="#6b4a2a" stroke-width="1.5"/>
+            <path d="M58 0l18 6-18 6z" fill="#6b2d2a"/>
+          </g>
+          <path d="M236 246c14-6 26 6 40 0s26 6 40 0 26 6 40 0 26 6 40 0" fill="none" stroke="#5e4a2e" stroke-width="2" opacity=".6"/>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="meta"><span class="chip era">1614 – 1629</span><span class="chip">Upwey, Dorset, England → Massachusetts Bay</span><span class="chip">Sprague line</span></div>
+        <h3>The Fuller's Will &amp; the Three Brothers of 1629</h3>
+        <p>The furthest proven ancestor in the tree is <strong>Edward Sprague</strong> (c. 1577–1614), a cloth fuller in the village of Upwey, Dorset, England. On June 6, 1614, weak in body, he dictated his will—proved in the Prerogative Court of Canterbury on October 13, 1614—leaving ten shillings to Upwey's parish church, ten shillings to the town's poor, and £20 to his youngest son, William, when he turned twenty-one.<sup class="cite"><a href="https://www.wikitree.com/wiki/Space:Will_of_Edward_Sprague_1614" target="_blank" rel="noopener" title="Will of Edward Sprague, PROB 11/124/395">[1]</a></sup></p>
+        <blockquote>Item I give and bequeath unto William Sprague my youngest son xxls [£20] to be paide when he shalbe of the age of one and twentie years.<cite>Will of Edward Sprague, Upwey, Dorset, 6 June 1614<sup class="cite"><a href="https://www.wikitree.com/wiki/Space:Will_of_Edward_Sprague_1614" target="_blank" rel="noopener">[1]</a></sup></cite></blockquote>
+        <p>In 1629, youngest son <strong>William Sprague</strong> (c. 1609–1675) crossed the Atlantic to Massachusetts Bay with his older brothers Ralph and Richard, becoming one of the earliest planters of Charlestown and Hingham, Massachusetts.<sup class="cite"><a href="https://www.wikitree.com/wiki/Sprague-91" target="_blank" rel="noopener" title="WikiTree · William Sprague">[2]</a></sup> Three consecutive generations of Spragues—William (1650–1723) and Jonathan (1686–1756)—were recorded in Hingham Vital Records.<sup class="cite"><a href="https://www.wikitree.com/wiki/Sprague-165" target="_blank" rel="noopener" title="Hingham Vital Records via WikiTree">[3]</a></sup></p>
+        <div class="sources">Sources<ol>
+          <li><a href="https://www.wikitree.com/wiki/Space:Will_of_Edward_Sprague_1614" target="_blank" rel="noopener">Will of Edward Sprague, PROB 11/124/395</a></li>
+          <li><a href="https://www.wikitree.com/wiki/Sprague-91" target="_blank" rel="noopener">WikiTree · William Sprague (c. 1609–1675)</a></li>
+          <li><a href="https://www.wikitree.com/wiki/Sprague-165" target="_blank" rel="noopener">Hingham Vital Records via WikiTree</a></li>
+        </ol></div>
+      </div>
+    </article>
+
+    <article class="story">
+      <div class="art">
+        <span class="num">II</span>
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: a covered wagon crossing the plains toward mountains">
+          <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dcb0"/><stop offset=".6" stop-color="#e3c48f"/><stop offset="1" stop-color="#c9a56e"/></linearGradient></defs>
+          <rect width="400" height="300" fill="url(#g2)"/>
+          <circle cx="90" cy="70" r="30" fill="#f8e7bd"/>
+          <path d="M0 170 70 100l50 45 60-70 70 80 50-40 100 65v40H0z" fill="#9b7a86" opacity=".55"/>
+          <path d="m150 105 30-30 28 34-20-8-12 10z" fill="#fbf3df" opacity=".9"/>
+          <path d="M0 190c90-20 200-10 400-25v135H0z" fill="#b9965c"/>
+          <path d="M0 230c120-14 260 4 400-12v82H0z" fill="#a07f4a"/>
+          <path d="M150 300c30-50 60-70 110-90" stroke="#e9d6ad" stroke-width="10" fill="none" opacity=".7"/>
+          <g transform="translate(170 140)">
+            <path d="M10 60c0-40 20-52 50-52s50 12 50 52z" fill="#f8f1df" stroke="#7a5a34" stroke-width="2"/>
+            <path d="M30 12v48M50 8v52M70 8v52M90 12v48" stroke="#b89a66" stroke-width="1.5"/>
+            <rect x="0" y="58" width="120" height="16" fill="#6b4a2a"/>
+            <circle cx="28" cy="86" r="18" fill="none" stroke="#4a2c1c" stroke-width="4"/><circle cx="96" cy="86" r="18" fill="none" stroke="#4a2c1c" stroke-width="4"/>
+            <path d="M28 68v36M10 86h36M96 68v36M78 86h36" stroke="#4a2c1c" stroke-width="1.5"/>
+            <path d="M120 66h40" stroke="#4a2c1c" stroke-width="3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="meta"><span class="chip era">1844 – 1848</span><span class="chip">Winter Quarters, Nebraska → Salt Lake Valley</span><span class="chip">Sprague line</span></div>
+        <h3>Across the Plains at Age 72</h3>
+        <p>Two centuries after the Spragues landed in New England, <strong>Hezekiah Sprague</strong> (born Nov 10, 1774 in Massachusetts, son of Ebenezer Sprague and Lois Cross) and his wife <strong>Abigail Jeffers</strong> (born Jul 18, 1772 in Sheffield, MA) joined the westward Mormon migration. After serving a proselytizing mission in Michigan at age 69 (1844–1845), Hezekiah lost Abigail on January 22, 1847 at Winter Quarters, Nebraska, where she died at age 74.<sup class="cite"><a href="https://history.churchofjesuschrist.org/chd/individual/abigail-jeffers-1772?lang=eng" target="_blank" rel="noopener" title="Church History Biographical Database · Abigail Jeffers">[1]</a></sup></p>
+        <p>Five months later, at <strong>age 72</strong>, Hezekiah departed Winter Quarters in the Edward Hunter / Joseph Horne Pioneer Company (June 17 – September 29, 1847), arriving in the Salt Lake Valley that autumn; he died in Salt Lake City after April 23, 1848.<sup class="cite"><a href="https://history.churchofjesuschrist.org/chd/individual/hezekiah-sprague-1774?lang=eng" target="_blank" rel="noopener" title="Church History Biographical Database · Hezekiah Sprague">[2]</a></sup> His son <strong>Ithamar Thomas Sprague</strong> (1807–1879) made the same 1847 crossing in the Edward Hunter / Jacob Foutz Company (June 19 – October 1, 1847) and married Sarah Steadwell in September 1848.<sup class="cite"><a href="https://history.churchofjesuschrist.org/chd/individual/ithamar-thomas-sprague-1807" target="_blank" rel="noopener" title="Church History Biographical Database · Ithamar Thomas Sprague">[3]</a></sup></p>
+        <div class="sources">Sources<ol>
+          <li><a href="https://history.churchofjesuschrist.org/chd/individual/abigail-jeffers-1772?lang=eng" target="_blank" rel="noopener">Church History Biographical Database · Abigail Jeffers</a></li>
+          <li><a href="https://history.churchofjesuschrist.org/chd/individual/hezekiah-sprague-1774?lang=eng" target="_blank" rel="noopener">Church History Biographical Database · Hezekiah Sprague</a></li>
+          <li><a href="https://history.churchofjesuschrist.org/chd/individual/ithamar-thomas-sprague-1807" target="_blank" rel="noopener">Church History Biographical Database · Ithamar Thomas Sprague</a></li>
+        </ol></div>
+      </div>
+    </article>
+
+    <article class="story">
+      <div class="art">
+        <span class="num">III</span>
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: a blacksmith's anvil, hammer and horseshoe">
+          <defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3a26"/><stop offset="1" stop-color="#2e1b12"/></linearGradient><radialGradient id="glow" cx=".5" cy=".6" r=".5"><stop offset="0" stop-color="#f2a33c" stop-opacity=".9"/><stop offset="1" stop-color="#f2a33c" stop-opacity="0"/></radialGradient></defs>
+          <rect width="400" height="300" fill="url(#g3)"/>
+          <circle cx="200" cy="190" r="150" fill="url(#glow)"/>
+          <g fill="#f6c36a"><circle cx="150" cy="120" r="2.5"/><circle cx="250" cy="100" r="2"/><circle cx="225" cy="140" r="1.8"/><circle cx="170" cy="90" r="1.6"/><circle cx="280" cy="150" r="2.2"/></g>
+          <g transform="translate(110 120)">
+            <path d="M20 60h140l-10 18h-30l6 40H54l6-40H30z" fill="#3b3a3a" stroke="#1c1a19" stroke-width="2"/>
+            <path d="M160 60h40l-14 14h-26z" fill="#3b3a3a" stroke="#1c1a19" stroke-width="2"/>
+            <rect x="30" y="118" width="120" height="14" fill="#2a2018"/>
+            <rect x="70" y="20" width="50" height="18" rx="3" fill="#5a5a5e" transform="rotate(-20 95 29)"/>
+            <path d="M100 36 150 110" stroke="#8a5a30" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <path d="M300 70c-22 0-34 18-34 38 0 14 6 24 12 30l-6 10 12 4 4-10c4 1 8 1 12 0l4 10 12-4-6-10c6-6 12-16 12-30 0-20-12-38-34-38zm0 14c12 0 20 10 20 24 0 10-5 16-8 20h-24c-3-4-8-10-8-20 0-14 8-24 20-24z" fill="#b9b2a6" opacity=".85"/>
+          <text x="200" y="275" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="18" fill="#e6c98f">Co. E · 1st Michigan Cavalry · 1861</text>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="meta"><span class="chip era">1861 – 1867</span><span class="chip">Flat Rock, Michigan → Salt Lake City, Utah</span><span class="chip">Curtis line</span></div>
+        <h3>The Blacksmith of Custer's 1st Michigan Cavalry</h3>
+        <p>On August 16, 1861—four months after Fort Sumter—twenty-year-old <strong>Norton Webster Curtis</strong> (1841–1893) enlisted at Flat Rock, Michigan as a <strong>Blacksmith in Company E, 1st Michigan Cavalry</strong>.<sup class="cite"><a href="https://www.findagrave.com/memorial/152756/norton_webster-curtis" target="_blank" rel="noopener" title="Mount Olivet Cemetery &amp; Civil War Service Record">[1]</a></sup> The 1st Michigan Cavalry served in the Union Army's famed Michigan Cavalry Brigade, later commanded by Brig. Gen. George Armstrong Custer.<sup class="cite"><a href="https://en.wikipedia.org/wiki/1st_Michigan_Cavalry_Regiment" target="_blank" rel="noopener" title="1st Michigan Cavalry Regiment">[2]</a></sup></p>
+        <p>After the war, Norton moved west to Utah Territory, where he married Ogden-born pioneer daughter <strong>Margaret Ann Sprague</strong> (1848–1939) on July 7, 1867 in Salt Lake City and continued working as a blacksmith.<sup class="cite"><a href="https://www.findagrave.com/memorial/184119640/margaret_florence-dunn" target="_blank" rel="noopener" title="Margaret Florence Curtis Dunn Memorial">[3]</a></sup> Their daughter Margaret Florence Curtis married Payson-born miner <strong>John Walker Dunn</strong> (1885–1965), whose 1965 obituary links straight to Lancaster, California: "Mrs. Ruth Lasagna, Lancaster, Calif."<sup class="cite"><a href="https://www.findagrave.com/memorial/165357390/john_walker-dunn" target="_blank" rel="noopener" title="Salt Lake Tribune, Dec 17, 1965">[4]</a></sup></p>
+        <div class="sources">Sources<ol>
+          <li><a href="https://www.findagrave.com/memorial/152756/norton_webster-curtis" target="_blank" rel="noopener">Mount Olivet Cemetery &amp; Civil War Service Record · Norton Webster Curtis</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/1st_Michigan_Cavalry_Regiment" target="_blank" rel="noopener">1st Michigan Cavalry Regiment</a></li>
+          <li><a href="https://www.findagrave.com/memorial/184119640/margaret_florence-dunn" target="_blank" rel="noopener">Find a Grave · Margaret Florence Curtis Dunn</a></li>
+          <li><a href="https://www.findagrave.com/memorial/165357390/john_walker-dunn" target="_blank" rel="noopener">Salt Lake Tribune, Dec 17, 1965 · John Walker Dunn</a></li>
+        </ol></div>
+      </div>
+    </article>
+
+    <article class="story">
+      <div class="art">
+        <span class="num">IV</span>
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: canvas tents of a sanitarium colony beneath the Rocky Mountains">
+          <defs><linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd8dc"/><stop offset=".55" stop-color="#e8dcc0"/><stop offset="1" stop-color="#cdb98f"/></linearGradient></defs>
+          <rect width="400" height="300" fill="url(#g4)"/>
+          <circle cx="330" cy="60" r="26" fill="#f7e7bd"/>
+          <path d="M0 170 60 90l40 40 50-80 60 90 40-50 60 70 50-40 40 50v50H0z" fill="#6f7f95" opacity=".75"/>
+          <path d="m150 50 22 34-14-6-10 8-12-6zM60 90l14 16-10-3-8 5z" fill="#f8f4ea"/>
+          <path d="M0 200h400v100H0z" fill="#b7a273"/>
+          <g fill="#f4ecd8" stroke="#7a6242" stroke-width="2">
+            <path d="M40 250 80 190l40 60z"/><path d="M150 255 195 185l45 70z"/><path d="M270 250 305 198l35 52z"/>
+          </g>
+          <path d="M80 190v60M195 185v70M305 198v52" stroke="#7a6242" stroke-width="1.5"/>
+          <path d="M70 250 80 226l10 24zM185 255l10-28 10 28zM297 250l8-22 8 22z" fill="#6b5436"/>
+          <g transform="translate(190 150)"><path d="M0 0v30M-9 9h18" stroke="#6b2d2a" stroke-width="5"/></g>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="meta"><span class="chip era">1916 – 1940</span><span class="chip">Wheat Ridge, Colorado</span><span class="chip">Feiertag line</span></div>
+        <h3>Twenty-Four Years Leading the Tuberculosis Tent Colony</h3>
+        <p>On May 7, 1916, Illinois-born Lutheran minister <strong>Rev. Henry Herman Feiertag</strong> (Jul 19, 1878 – Jun 25, 1948) was installed as Superintendent and Chaplain of the <strong>Evangelical Lutheran Sanitarium</strong> in Wheat Ridge, Colorado—a 20-acre tent colony founded to care for tuberculosis patients seeking Colorado's dry mountain air.<sup class="cite"><a href="https://weraise.org/wp-content/uploads/2018/01/historical-timeline.pdf" target="_blank" rel="noopener" title="WeRaise Foundation Historical Timeline">[1]</a></sup></p>
+        <p>Rev. Feiertag led the Wheat Ridge Sanitarium for nearly <strong>24 years</strong>, until Rev. E. J. Friedrich succeeded him on February 4, 1940—overseeing its growth through the famous Wheat Ridge Christmas Seals era.<sup class="cite"><a href="https://weraise.org/wp-content/uploads/2018/01/historical-timeline.pdf" target="_blank" rel="noopener">[1]</a></sup> Both Rev. Feiertag (d. 1948, Los Angeles County; parents Feiertag &amp; Beyer) and his wife <strong>Frieda Katharine Feiertag</strong> (b. Sep 12, 1878 Indiana, d. Dec 12, 1963 Orange County; mother's maiden name Rickmeye[r]) spent their final years in Southern California.<sup class="cite"><a href="https://californiadeathrecords.com/lastname/feiertag/henry" target="_blank" rel="noopener" title="California Death Index · Henry Feiertag">[2]</a></sup> <sup class="cite"><a href="https://californiadeathrecords.com/lastname/feiertag/frieda" target="_blank" rel="noopener" title="California Death Index · Frieda Feiertag">[3]</a></sup></p>
+        <div class="sources">Sources<ol>
+          <li><a href="https://weraise.org/wp-content/uploads/2018/01/historical-timeline.pdf" target="_blank" rel="noopener">WeRaise Foundation Historical Timeline (Wheat Ridge, CO)</a></li>
+          <li><a href="https://californiadeathrecords.com/lastname/feiertag/henry" target="_blank" rel="noopener">California Death Index · Henry Feiertag</a></li>
+          <li><a href="https://californiadeathrecords.com/lastname/feiertag/frieda" target="_blank" rel="noopener">California Death Index · Frieda Feiertag</a></li>
+        </ol></div>
+      </div>
+    </article>
+
+    <article class="story">
+      <div class="art">
+        <span class="num">V</span>
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: a football and a rose, recalling the 1939 Rose Bowl">
+          <defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f6b45"/><stop offset="1" stop-color="#23402a"/></linearGradient><radialGradient id="rose" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e88a86"/><stop offset="1" stop-color="#9e2f33"/></radialGradient></defs>
+          <rect width="400" height="300" fill="url(#g5)"/>
+          <path d="M0 60h400M0 240h400" stroke="#f4ecd8" stroke-width="3" opacity=".5"/>
+          <path d="M60 60v180M120 60v180M180 60v180M240 60v180M300 60v180M360 60v180" stroke="#f4ecd8" stroke-width="2" opacity=".25"/>
+          <g transform="translate(150 150) rotate(-25)">
+            <ellipse rx="95" ry="56" fill="#8a4b2a" stroke="#5a2e18" stroke-width="3"/>
+            <path d="M-80 0h160" stroke="#f4ecd8" stroke-width="3"/>
+            <path d="M-30 -8v16M-15 -8v16M0 -8v16M15 -8v16M30 -8v16" stroke="#f4ecd8" stroke-width="3"/>
+            <path d="M-62 -20c-6 12-6 28 0 40M62 -20c6 12 6 28 0 40" stroke="#f4ecd8" stroke-width="3" fill="none"/>
+          </g>
+          <g transform="translate(305 205)">
+            <path d="M-40 30c-20-10-30-30-20-40 20 0 34 14 40 30z" fill="#3f7a45"/>
+            <circle r="44" fill="url(#rose)"/>
+            <path d="M0-30c18 0 30 14 26 28-14 6-30-2-34-16 0-6 3-10 8-12zM-28-6c-4 18 8 32 22 30 8-12 2-30-10-36-6 0-10 2-12 6zM22 14c-10 16-28 18-36 6 6-14 22-18 34-12 3 2 3 4 2 6z" fill="#c4484a" opacity=".85"/>
+            <circle r="12" fill="#7e2226"/>
+          </g>
+          <text x="200" y="40" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="22" fill="#f6e3bb">Rose Bowl · January 2, 1939</text>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="meta"><span class="chip era">1919 – 1999</span><span class="chip">Orange &amp; Lancaster, California</span><span class="chip">Krueger line · great-uncle</span></div>
+        <h3>"Antelope Al," the 1939 Rose Bowl Hero &amp; the Antelope Valley Sanitarium</h3>
+        <p>Great-uncle <strong>Alvin John "Antelope Al" Krueger</strong> (Apr 3, 1919 Orange, CA – Feb 20, 1999 Lancaster, CA) became a college football legend on January 2, 1939. Trailing unbeaten Duke 3–0 in the final two minutes of the 1939 Rose Bowl, USC fourth-string quarterback Doyle Nave threw <strong>four consecutive passes to Krueger</strong>, ending in a game-winning 19-yard touchdown catch that earned Krueger Rose Bowl MVP honors and induction into the Rose Bowl Hall of Fame.<sup class="cite"><a href="https://www.latimes.com/archives/la-xpm-1999-feb-22-sp-10594-story.html" target="_blank" rel="noopener" title="Los Angeles Times, Feb 22, 1999">[1]</a></sup> <sup class="cite"><a href="https://en.wikipedia.org/wiki/Al_Krueger" target="_blank" rel="noopener" title="Wikipedia · Al Krueger">[2]</a></sup></p>
+        <p>Krueger went on to win the <strong>1942 NFL Championship</strong> and Pro Bowl selection with the Washington Redskins, served as a naval air instructor in World War II, and—echoing the Feiertag family's Wheat Ridge mission—<strong>ran a tuberculosis sanitarium in the Antelope Valley</strong>, with his 1999 funeral held at Lutheran Church of the Master in Lancaster.<sup class="cite"><a href="https://www.latimes.com/archives/la-xpm-1999-feb-22-sp-10594-story.html" target="_blank" rel="noopener">[1]</a></sup></p>
+        <div class="sources">Sources<ol>
+          <li><a href="https://www.latimes.com/archives/la-xpm-1999-feb-22-sp-10594-story.html" target="_blank" rel="noopener">Los Angeles Times, Feb 22, 1999 · Al Krueger</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Al_Krueger" target="_blank" rel="noopener">Wikipedia · Al Krueger</a></li>
+        </ol></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= TREE ================= -->
+<section class="panel wrap" id="tree" role="tabpanel" aria-labelledby="tab-tree">
+  <div class="sec-head">
+    <p class="eyebrow">From Alex back to 1577</p>
+    <h2>The Family Tree</h2>
+    <svg class="flourish" viewBox="0 0 220 18" aria-hidden="true"><path d="M0 9h85M135 9h85" stroke="currentColor"/><path d="M92 9c5-6 11-6 15 0-4 6-10 6-15 0zM128 9c-5-6-11-6-15 0 4 6 10 6 15 0z" fill="none" stroke="currentColor"/><circle cx="110" cy="9" r="2.5" fill="currentColor"/></svg>
+    <p>Alex sits at the bottom; each row above is one generation of ancestors. Tap any person for their details and sources.</p>
+  </div>
+  <div class="legend">
+    <div><span class="badge s-proven">Proven</span><br>A primary or official record confirms the fact or link.</div>
+    <div><span class="badge s-likely">Likely</span><br>Secondary sources or Find a Grave fit, but no primary record states the link yet.</div>
+    <div><span class="badge s-testimony">Family Testimony</span><br>Stated by the family; not yet confirmed by a record.</div>
+    <div><span class="badge s-unknown">Unknown</span><br>An open gap: the ancestor has not been identified.</div>
+  </div>
+  <div class="toolbar" id="lineToggles"><span class="lbl">Lines</span></div>
+  <div class="toolbar">
+    <button class="pill action" id="expandAll">Expand all</button>
+    <button class="pill action" id="collapseRecent">Show only to grandparents</button>
+    <button class="pill action" id="zoomOut" aria-label="Zoom out">− Zoom</button>
+    <button class="pill action" id="zoomIn" aria-label="Zoom in">+ Zoom</button>
+    <button class="pill action" id="findAlex">Center on Alex</button>
+  </div>
+  <p class="tree-hint">Scroll sideways and up to explore · use the − / + button on a card to fold or unfold that person's ancestors.</p>
+  <div class="tree-scroll" id="treeScroll"><div class="tree-canvas" id="treeCanvas"></div></div>
+</section>
+
+<!-- ================= MAP ================= -->
+<section class="panel wrap" id="map-panel" role="tabpanel" aria-labelledby="tab-map">
+  <div class="sec-head">
+    <p class="eyebrow">Where each generation lived</p>
+    <h2>A Map Across Four Centuries</h2>
+    <svg class="flourish" viewBox="0 0 220 18" aria-hidden="true"><path d="M0 9h85M135 9h85" stroke="currentColor"/><path d="M92 9c5-6 11-6 15 0-4 6-10 6-15 0zM128 9c-5-6-11-6-15 0 4 6 10 6 15 0z" fill="none" stroke="currentColor"/><circle cx="110" cy="9" r="2.5" fill="currentColor"/></svg>
+    <p>Tap a numbered pin or a stop on the timeline to read that place's story and source.</p>
+  </div>
+  <div class="map-layout" id="mapLayout">
+    <div>
+      <div id="map" aria-label="Map of family locations"></div>
+      <div class="fallback">
+        <p class="note">The interactive map needs an internet connection. Here are all 11 places as a list instead.</p>
+        <ul class="place-list" id="placeList"></ul>
+      </div>
+    </div>
+    <aside class="place-card" id="placeCard" aria-live="polite"></aside>
+  </div>
+  <div class="timeline">
+    <h3>Generation Timeline</h3>
+    <div class="tl-scroll"><div class="tl" id="timeline"></div></div>
+  </div>
+</section>
+
+<!-- ================= RECORDS ================= -->
+<section class="panel wrap" id="records" role="tabpanel" aria-labelledby="tab-records">
+  <div class="sec-head">
+    <p class="eyebrow">The evidence</p>
+    <h2>Records &amp; Sources</h2>
+    <svg class="flourish" viewBox="0 0 220 18" aria-hidden="true"><path d="M0 9h85M135 9h85" stroke="currentColor"/><path d="M92 9c5-6 11-6 15 0-4 6-10 6-15 0zM128 9c-5-6-11-6-15 0 4 6 10 6 15 0z" fill="none" stroke="currentColor"/><circle cx="110" cy="9" r="2.5" fill="currentColor"/></svg>
+    <p>Each record, what it says, and who it supports. Search by name, place or year, or filter by status.</p>
+  </div>
+  <div class="rec-controls">
+    <input class="search" id="recSearch" type="search" placeholder="Search records, e.g. Krueger, 1964, Utah…" aria-label="Search records">
+    <div class="seg" id="recFilter" role="group" aria-label="Filter by status">
+      <button data-st="All" aria-pressed="true">All</button>
+      <button data-st="Proven" aria-pressed="false">Proven</button>
+      <button data-st="Likely" aria-pressed="false">Likely</button>
+    </div>
+    <span class="count" id="recCount"></span>
+  </div>
+  <table class="rec-table">
+    <thead><tr><th>#</th><th>Record</th><th>What it says</th><th>Who it supports</th><th>Status</th></tr></thead>
+    <tbody id="recBody"></tbody>
+  </table>
+  <div class="note" style="margin-top:18px"><strong>Family testimony, not yet a record:</strong> the family believes Alex's dad Paul Archer's father was named <strong>Michael</strong> (someone from Ancestry contacted the family years ago). Paul's 1964 UK birth certificate (GRO index Q4 1964, Wandsworth, Vol 5D, p 1232) would confirm his father's name.<sup class="cite"><a href="https://www.freebmd.org.uk/cgi/search.pl" target="_blank" rel="noopener" title="FreeBMD birth index">[index]</a></sup></div>
+  <div class="conflicts">
+    <h3>Same-Name Conflicts Flagged <small style="font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">(do not merge)</small></h3>
+    <p style="margin:0;color:var(--ink2)">These people share a name with someone in the family but are different individuals.</p>
+    <ul id="conflictList"></ul>
+  </div>
+</section>
+
+<!-- ================= QUESTIONS ================= -->
+<section class="panel wrap" id="questions" role="tabpanel" aria-labelledby="tab-questions">
+  <div class="sec-head">
+    <p class="eyebrow">The relative interview</p>
+    <h2>15 Questions for the Family</h2>
+    <svg class="flourish" viewBox="0 0 220 18" aria-hidden="true"><path d="M0 9h85M135 9h85" stroke="currentColor"/><path d="M92 9c5-6 11-6 15 0-4 6-10 6-15 0zM128 9c-5-6-11-6-15 0 4 6 10 6 15 0z" fill="none" stroke="currentColor"/><circle cx="110" cy="9" r="2.5" fill="currentColor"/></svg>
+  </div>
+  <div class="note"><strong>Who to interview: Grandpa John &amp; Grandma Claudia Krueger.</strong> John Krueger (b. Aug 3, 194x) and Claudia (Lasagna) Krueger (b. March) are the oldest confirmed living generation. Interviewing them together, easiest warm-up questions first, unlocks the biggest remaining gaps on both sides of the tree.</div>
+  <ol class="q-list" id="qList"></ol>
+  <div class="next">
+    <h3 class="sub-h">Top Next Records to Check</h3>
+    <ol id="nextList"></ol>
+  </div>
+</section>
+</main>
+
+<dialog class="detail" id="detail" aria-labelledby="detailName"></dialog>
+
+<footer>
+  <svg class="orn" viewBox="0 0 220 18" aria-hidden="true"><path d="M0 9h85M135 9h85" stroke="currentColor"/><path d="M92 9c5-6 11-6 15 0-4 6-10 6-15 0zM128 9c-5-6-11-6-15 0 4 6 10 6 15 0z" fill="none" stroke="currentColor"/><circle cx="110" cy="9" r="2.5" fill="currentColor"/></svg>
+  <p>The Archer, Krueger, Lasagna &amp; Dunn Family Story</p>
+  <p>Compiled from free public records, December 2026. Every fact links to its source.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+var DATA = {"tree": [{"id": "alex-archer", "gen": 1, "line": "Self", "name": "Alexander Paul Archer (Alex)", "birth": "Living", "death": "Living", "places": "Lancaster, CA", "status": "Family Testimony", "relationshipToAlex": "Self", "parents": ["paul-archer", "gina-krueger"], "notes": "Starting point of tree; all facts stated by Alex are marked Family Testimony.", "sources": []}, {"id": "paul-archer", "gen": 2, "line": "Archer/Ardis", "name": "Paul Archer", "birth": "Oct 1, 1964, Wandsworth, London, England", "death": "Mar 10, 2015, Palmdale, CA", "places": "Wandsworth, London, England -> Palmdale, CA", "status": "Proven", "relationshipToAlex": "Father (Family Testimony for link to Alex; Proven birth & mother's maiden surname Ardis)", "parents": ["michael-archer", "sheila-ardis"], "notes": "England & Wales Birth Index (FreeBMD, Q4 1964, Wandsworth, Vol 5D, p. 1232) proves birth of Paul Archer with mother's maiden surname Ardis. Exact dates and death from Find a Grave #289964626 (created by Jeffrey Krueger) and confirmed by Alex.", "sources": ["https://www.freebmd.org.uk/cgi/search.pl", "https://www.findagrave.com/memorial/289964626/paul-archer"]}, {"id": "gina-krueger", "gen": 2, "line": "Krueger/Bargsten", "name": "Gina (Krueger) Archer", "birth": "Living", "death": "Living", "places": "California", "status": "Family Testimony", "relationshipToAlex": "Mother", "parents": ["john-krueger", "claudia-lasagna"], "notes": "Siblings: Philip Krueger and Jeffrey Krueger (per Alex's family testimony).", "sources": []}, {"id": "michael-archer", "gen": 3, "line": "Archer/Ardis", "name": "Michael Archer", "birth": "Unknown", "death": "Unknown", "places": "Unknown (likely UK / Northern Ireland)", "status": "Family Testimony", "relationshipToAlex": "Paternal Grandfather (family testimony; not proven)", "notes": "The family believes Paul Archer's father was named Michael; someone from Ancestry contacted the family years ago. This is family testimony, not yet proven by a record. No Archer–Ardis marriage was found in the England & Wales FreeBMD index (1955–1966). Paul Archer's 1964 UK birth certificate (GRO index Q4 1964, Wandsworth, Vol 5D, p 1232) would confirm his father's name.", "sources": []}, {"id": "sheila-ardis", "gen": 3, "line": "Archer/Ardis", "name": "Sheila Ethel Ardis (m. Archer, Arens, Rowlett/Roulette, Kuns)", "birth": "Mar 24, 1943, Belfast, County Antrim, Northern Ireland", "death": "Feb 8, 2011, Palmdale, CA", "places": "Belfast, Northern Ireland -> London, England -> Palmdale/Lancaster, CA", "status": "Proven", "relationshipToAlex": "Paternal Grandmother (Proven mother's maiden name Ardis on Paul's birth index; dates/places Likely via Find a Grave & confirmed by Alex)", "parents": ["unknown-ardis"], "notes": "Maiden surname Ardis proven by FreeBMD Q4 1964 Wandsworth birth index for Paul Archer. Note surname spelling 'Rowlett' on Find a Grave #289964737 vs 'Roulette' in family usage. Children include Paul Archer, Mike Arens, and Erin Rowlett/Roulette (family testimony).", "sources": ["https://www.freebmd.org.uk/cgi/search.pl", "https://www.findagrave.com/memorial/289964737/sheila-ethel-kuns%2C_rowlett%2C_arens%2C_archer"]}, {"id": "john-krueger", "gen": 3, "line": "Krueger/Bargsten", "name": "John Krueger", "birth": "Aug 3, 194x (Living)", "death": "Living", "places": "Lancaster / Antelope Valley, CA", "status": "Proven", "relationshipToAlex": "Maternal Grandfather (Proven husband of Claudia Lasagna in Ruth Lasagna's 2012 obituary; link to parents Raymond & Frances is Likely/Family Testimony)", "parents": ["raymond-krueger", "frances-feiertag"], "notes": "Named as 'Claudia Krueger and husband John' in Ruth Eleanor Dunn Lasagna's 2012 obituary. Alex confirmed John is living, born Aug 3, 194x, and that Frances (Feiertag) was his mother, Evelyn his aunt, and Alvin 'Antelope Al' Krueger his uncle.", "sources": ["https://www.findagrave.com/memorial/101945642/ruth-eleanor-lasagna"]}, {"id": "claudia-lasagna", "gen": 3, "line": "Lasagna/Gualco", "name": "Claudia (Lasagna) Krueger", "birth": "March (Living)", "death": "Living", "places": "Lancaster / Antelope Valley, CA", "status": "Proven", "relationshipToAlex": "Maternal Grandmother (Proven daughter of Ruth Eleanor Dunn Lasagna via 2012 obituary; link to Gina/Alex is Family Testimony)", "parents": ["leonard-lasagna", "ruth-dunn"], "notes": "Proven daughter of Ruth Eleanor (Dunn) Lasagna via 2012 obituary ('Claudia Krueger and husband John', siblings John Lasagna and Gordon Lasagna).", "sources": ["https://www.findagrave.com/memorial/101945642/ruth-eleanor-lasagna"]}, {"id": "unknown-ardis", "gen": 4, "line": "Archer/Ardis", "name": "[Unknown] Ardis & Spouse", "birth": "Unknown", "death": "Unknown", "places": "Belfast, County Antrim, Northern Ireland (likely)", "status": "Unknown", "relationshipToAlex": "Paternal Great-Grandparents (Ardis)", "notes": "Northern Ireland birth records from 1943 (GRONI) are not free online; requires GRONI search or Sheila's 2011 California death certificate.", "sources": []}, {"id": "raymond-krueger", "gen": 4, "line": "Krueger/Bargsten", "name": "Raymond Herman Krueger", "birth": "Nov 2, 1917, Orange, Orange County, CA", "death": "Jul 14, 2000, Lancaster, Los Angeles County, CA", "places": "Orange, CA -> Lancaster, CA", "status": "Likely", "relationshipToAlex": "Maternal Great-Grandfather", "parents": ["herman-krueger", "doris-bargsten"], "notes": "Linked on Find a Grave #282234001 (created by Uncle Jeffrey Krueger) as son of Herman Otto Krueger & Doris Sophie Bargsten, brother of Alvin John 'Antelope Al' Krueger (1919-1999) and Evalyn Myra Krueger Stewart (1923-2018), and husband of Frances Mary Feiertag (m. 1944). Marked Likely until a primary birth/death/marriage record is loaded directly.", "sources": ["https://www.findagrave.com/memorial/282234001/raymond_herman-krueger"]}, {"id": "frances-feiertag", "gen": 4, "line": "Feiertag/Mueller", "name": "Frances Mary (Feiertag) Krueger", "birth": "May 9, 1920, Wheat Ridge, Jefferson County, CO", "death": "Dec 3, 2013", "places": "Wheat Ridge, CO -> California", "status": "Likely", "relationshipToAlex": "Maternal Great-Grandmother (Confirmed by Alex as John's mother; Find a Grave links her to Raymond Krueger & Feiertag parents)", "parents": ["henry-feiertag", "frieda-mueller"], "notes": "Alex confirmed Frances (nee Feiertag) is John Krueger's mother. Find a Grave links her as wife of Raymond Herman Krueger (m. 1944) and daughter of Rev. Henry Herman Feiertag & Frieda Katharine Mueller.", "sources": ["https://www.findagrave.com/memorial/282234001/raymond_herman-krueger"]}, {"id": "leonard-lasagna", "gen": 4, "line": "Lasagna/Gualco", "name": "Leonard \"Fernando\" Lasagna", "birth": "Jun 9, 1913, Silvano d'Orba, Alessandria, Piedmont, Italy", "death": "Mar 23, 1982, Lancaster, Los Angeles County, CA", "places": "Silvano d'Orba, Italy -> Salt Lake City, UT -> Lancaster, CA", "status": "Proven", "relationshipToAlex": "Maternal Great-Grandfather", "parents": ["ennocenso-lasagna", "eleonora-gualco"], "notes": "California Death Index proves birth Jun 9, 1913 (foreign-born), death Mar 23, 1982 in LA County, and mother's maiden name Gualco. Buried Joshua Memorial Park, Lancaster, CA (Find a Grave #197904441), married Ruth Eleanor Dunn in 1933.", "sources": ["https://californiadeathrecords.com/death/leonard_lasagna_born_1913_died_1982_5964937", "https://www.findagrave.com/memorial/197904441/leonard-lasagna"]}, {"id": "ruth-dunn", "gen": 4, "line": "Dunn", "name": "Ruth Eleanor (Dunn) Lasagna", "birth": "Jul 31, 1914, Salt Lake City, Salt Lake County, UT", "death": "Aug 7, 2012, Lancaster, Los Angeles County, CA", "places": "Salt Lake City, UT -> Lancaster, CA", "status": "Proven", "relationshipToAlex": "Maternal Great-Grandmother", "parents": ["john-walker-dunn", "margaret-curtis"], "notes": "2012 obituary (Find a Grave #101945642) proves daughter Claudia Krueger (and husband John), sons John and Gordon Lasagna. John Walker Dunn's 1965 Salt Lake Tribune obituary proves Ruth is his daughter ('Mrs. Ruth Lasagna, Lancaster, Calif.').", "sources": ["https://www.findagrave.com/memorial/101945642/ruth-eleanor-lasagna", "https://www.findagrave.com/memorial/165357390/john_walker-dunn"]}, {"id": "herman-krueger", "gen": 5, "line": "Krueger/Bargsten", "name": "Herman Otto Krueger", "birth": "Nov 24, 1893, California", "death": "Aug 28, 1972, Los Angeles County, CA", "places": "Orange County, CA -> Lancaster, Los Angeles County, CA", "status": "Proven", "relationshipToAlex": "2x Great-Grandfather (Proven vitals via CA Death Index; parent link to Raymond/Alvin/Evelyn is Likely via Find a Grave & Evelyn's CA Birth Index Bargsten match)", "parents": ["emil-krueger", "augusta-rosenfeldt"], "notes": "California Death Index proves Herman O Krueger b. Nov 24, 1893 in CA, d. Aug 28, 1972 in LA County. Sibling/child cluster matches Antelope Al (b. 1919 Orange), Raymond (b. 1917 Orange), and Evelyn M. Krueger (b. Aug 18, 1923 Orange, mother Bargsten).", "sources": ["https://californiadeathrecords.com/death/herman_krueger_born_1893_died_1972_4132304", "https://www.findagrave.com/memorial/282234001/raymond_herman-krueger"]}, {"id": "doris-bargsten", "gen": 5, "line": "Krueger/Bargsten", "name": "Doris Sophie (Bargsten) Krueger", "birth": "Aug 22, 1896, Harsefeld, Lower Saxony, Germany", "death": "Jul 11, 1986, Los Angeles County, CA", "places": "Harsefeld, Germany -> Orange County, CA -> Lancaster, CA", "status": "Proven", "relationshipToAlex": "2x Great-Grandmother (Proven vitals & parents' surnames Bargsten/Thomforde via CA Death Index; link to Raymond is Likely)", "parents": ["unknown-bargsten-thomforde"], "notes": "California Death Index proves Doris Sophie Krueger b. Aug 22, 1896 (foreign-born), d. Jul 11, 1986 in LA County, father's surname Bargsten, mother's maiden name Thomforde.", "sources": ["https://californiadeathrecords.com/death/doris_krueger_born_1896_died_1986_6775107"]}, {"id": "henry-feiertag", "gen": 5, "line": "Feiertag/Mueller", "name": "Rev. Henry Herman Feiertag", "birth": "Jul 19, 1878, Illinois", "death": "Jun 25, 1948, Los Angeles County, CA", "places": "Illinois -> Wheat Ridge, CO (1916-1940) -> Los Angeles County, CA", "status": "Proven", "relationshipToAlex": "2x Great-Grandfather (Proven vitals, parents' surnames Feiertag/Beyer via CA Death Index, and Wheat Ridge ministry via official timeline; link to Frances is Likely via Find a Grave)", "parents": ["unknown-feiertag-beyer"], "notes": "California Death Index proves b. Jul 19, 1878 IL, d. Jun 25, 1948 LA County, father Feiertag, mother Beyer. WeRaise Foundation historical timeline proves Rev. H. H. Feiertag served as Superintendent & Chaplain of the Evangelical Lutheran Sanitarium in Wheat Ridge, CO from May 7, 1916 to Feb 4, 1940.", "sources": ["https://californiadeathrecords.com/lastname/feiertag/henry", "https://weraise.org/wp-content/uploads/2018/01/historical-timeline.pdf"]}, {"id": "frieda-mueller", "gen": 5, "line": "Feiertag/Mueller", "name": "Frieda Katharine (Mueller) Feiertag", "birth": "Sep 12, 1878, Indiana", "death": "Dec 12, 1963, Orange County, CA", "places": "Indiana -> Wheat Ridge, CO -> Orange County, CA", "status": "Proven", "relationshipToAlex": "2x Great-Grandmother (Proven vitals & mother's maiden name Rickmeye[r] via CA Death Index; link to Frances is Likely)", "parents": ["unknown-mueller-rickmeyer"], "notes": "California Death Index proves Frieda K Feiertag b. Sep 12, 1878 in Indiana, d. Dec 12, 1963 in Orange County, CA, mother's maiden name Rickmeye (Rickmeyer).", "sources": ["https://californiadeathrecords.com/lastname/feiertag/frieda"]}, {"id": "ennocenso-lasagna", "gen": 5, "line": "Lasagna/Gualco", "name": "Ennocenso (Innocenzo) Lasagna", "birth": "1882, Italy (likely Piedmont)", "death": "1973, Salt Lake City, UT", "places": "Silvano d'Orba, Italy -> Salt Lake City, UT", "status": "Likely", "relationshipToAlex": "2x Great-Grandfather", "notes": "Linked as Leonard Lasagna's father on Find a Grave #197904441 (buried Mount Calvary Cemetery, Salt Lake City). Marked Likely until a Utah death certificate, census, or passenger manifest naming Leonard is loaded.", "sources": ["https://www.findagrave.com/memorial/197904441/leonard-lasagna"]}, {"id": "eleonora-gualco", "gen": 5, "line": "Lasagna/Gualco", "name": "Eleonora (Gualco) Lasagna", "birth": "1885, Italy (likely Piedmont)", "death": "1958, Salt Lake City, UT", "places": "Silvano d'Orba, Italy -> Salt Lake City, UT", "status": "Likely", "relationshipToAlex": "2x Great-Grandmother", "notes": "Matches mother's maiden surname Gualco on Leonard Lasagna's California Death Index record; linked on Find a Grave #197904441 (buried Mount Calvary Cemetery, Salt Lake City).", "sources": ["https://californiadeathrecords.com/death/leonard_lasagna_born_1913_died_1982_5964937", "https://www.findagrave.com/memorial/197904441/leonard-lasagna"]}, {"id": "john-walker-dunn", "gen": 5, "line": "Dunn", "name": "John Walker Dunn", "birth": "Oct 3, 1885, Payson, Utah County, UT", "death": "Dec 16, 1965, Salt Lake City, Salt Lake County, UT", "places": "Payson, UT -> Sandy & Salt Lake City, UT", "status": "Proven", "relationshipToAlex": "2x Great-Grandfather", "parents": ["john-drew-dunn"], "notes": "Salt Lake Tribune obituary (Dec 17, 1965, p. 14B, transcribed on Find a Grave #165357390) proves birth Oct 3, 1885 in Payson, marriage to Margaret Curtis, occupation (retired mining & construction worker), and daughter 'Mrs. Ruth Lasagna, Lancaster, Calif.'", "sources": ["https://www.findagrave.com/memorial/165357390/john_walker-dunn"]}, {"id": "margaret-curtis", "gen": 5, "line": "Curtis/Sprague", "name": "Margaret Florence (Curtis) Dunn", "birth": "Jul 9, 1884, Salt Lake City, Salt Lake County, UT", "death": "Aug 23, 1962, Salt Lake City, Salt Lake County, UT", "places": "Salt Lake City, UT", "status": "Proven", "relationshipToAlex": "2x Great-Grandmother", "parents": ["norton-curtis", "margaret-sprague"], "notes": "Proven wife of John Walker Dunn via his 1965 obituary and mother of Ruth Eleanor Dunn via Find a Grave #184119640 & #101945642. Previously married George Wilson Gates (1903, divorced); married John Walker Dunn Dec 13, 1917 in Weber, UT.", "sources": ["https://www.findagrave.com/memorial/184119640/margaret_florence-dunn", "https://www.findagrave.com/memorial/165357390/john_walker-dunn"]}, {"id": "emil-krueger", "gen": 6, "line": "Krueger/Bargsten", "name": "Emil Hermann Krueger", "birth": "1863, Germany (likely)", "death": "1938, California (likely Orange County)", "places": "Germany -> Orange County, CA", "status": "Likely", "relationshipToAlex": "3x Great-Grandfather", "notes": "Listed on Find a Grave as father of Herman Otto Krueger (1893-1972) and husband of Augusta. Died pre-1940 so outside the 1940-1997 California Death Index.", "sources": ["https://californiadeathrecords.com/death/augusta_krueger_born_1862_died_1947_680743"]}, {"id": "augusta-rosenfeldt", "gen": 6, "line": "Krueger/Bargsten", "name": "Augusta (Rosenfeldt) Krueger", "birth": "Nov 18, 1862, Germany / Other Country", "death": "Feb 4, 1947, Orange County, CA", "places": "Germany -> Orange County, CA", "status": "Proven", "relationshipToAlex": "3x Great-Grandmother (Proven vitals & father's surname Rosenfeldt via CA Death Index; link to Herman is Likely)", "notes": "California Death Index proves birth Nov 18, 1862 (correcting 1863 on Find a Grave), death Feb 4, 1947 in Orange County, and father's last name Rosenfeldt (correcting 'Rosenthal').", "sources": ["https://californiadeathrecords.com/death/augusta_krueger_born_1862_died_1947_680743"]}, {"id": "unknown-bargsten-thomforde", "gen": 6, "line": "Krueger/Bargsten", "name": "[Unknown] Bargsten & [Unknown] Thomforde", "birth": "Unknown", "death": "Unknown", "places": "Harsefeld, Lower Saxony, Germany (likely)", "status": "Unknown", "relationshipToAlex": "3x Great-Grandparents (Bargsten/Thomforde)", "notes": "Surnames Bargsten and Thomforde are proven on Doris Sophie Krueger's 1986 California Death Index record; given names require German civil/church records from Harsefeld or Doris's immigration manifest.", "sources": ["https://californiadeathrecords.com/death/doris_krueger_born_1896_died_1986_6775107"]}, {"id": "unknown-feiertag-beyer", "gen": 6, "line": "Feiertag/Mueller", "name": "[Unknown] Feiertag & [Unknown] Beyer", "birth": "Unknown", "death": "Unknown", "places": "Illinois (1878)", "status": "Unknown", "relationshipToAlex": "3x Great-Grandparents (Feiertag/Beyer)", "notes": "Surnames Feiertag and Beyer proven on Rev. Henry Herman Feiertag's 1948 California Death Index record; check 1880 US Census (Illinois) for given names.", "sources": ["https://californiadeathrecords.com/lastname/feiertag/henry"]}, {"id": "unknown-mueller-rickmeyer", "gen": 6, "line": "Feiertag/Mueller", "name": "[Unknown] Mueller & [Unknown] Rickmeyer", "birth": "Unknown", "death": "Unknown", "places": "Indiana (1878)", "status": "Unknown", "relationshipToAlex": "3x Great-Grandparents (Mueller/Rickmeyer)", "notes": "Mother's maiden surname Rickmeye[r] proven on Frieda K Feiertag's 1963 California Death Index record; check 1880 US Census (Indiana) for given names.", "sources": ["https://californiadeathrecords.com/lastname/feiertag/frieda"]}, {"id": "john-drew-dunn", "gen": 6, "line": "Dunn", "name": "John Drew Dunn", "birth": "1852", "death": "1921, Utah", "places": "Payson / Salt Lake City, UT", "status": "Likely", "relationshipToAlex": "3x Great-Grandfather", "notes": "Linked as father of John Walker Dunn on Find a Grave #165357390; John Walker Dunn also named his own son John Drew Dunn (1916-2001). Needs Utah 1921 death certificate or 1900 US Census to prove parents.", "sources": ["https://www.findagrave.com/memorial/165357390/john_walker-dunn"]}, {"id": "norton-curtis", "gen": 6, "line": "Curtis/Sprague", "name": "Norton Webster Curtis", "birth": "1841, Lansing / Brownstown, Michigan", "death": "Mar 13, 1893, Salt Lake City, Salt Lake County, UT", "places": "Michigan -> Austin, NV -> Big Cottonwood & Salt Lake City, UT", "status": "Proven", "relationshipToAlex": "3x Great-Grandfather", "parents": ["ransom-curtis", "philena-wood"], "notes": "Civil War Veteran: enlisted Aug 16, 1861 at Flat Rock, MI as Blacksmith, Co. E, 1st Michigan Cavalry (Custer's Michigan Brigade). Buried Mount Olivet Cemetery, Salt Lake City (Find a Grave #152756, citing military pension & 1880 US Census Granite, UT). Married Margaret Ann Sprague Jul 7, 1867 in Salt Lake City.", "sources": ["https://www.findagrave.com/memorial/152756/norton_webster-curtis", "https://www.findagrave.com/memorial/184119640/margaret_florence-dunn"]}, {"id": "margaret-sprague", "gen": 6, "line": "Curtis/Sprague", "name": "Margaret Ann (Sprague) Curtis Wilson", "birth": "Nov 28, 1848, Ogden, Weber County, UT", "death": "Dec 30, 1939, Salt Lake City, Salt Lake County, UT", "places": "Ogden, UT -> Austin, NV -> Salt Lake City, UT", "status": "Proven", "relationshipToAlex": "3x Great-Grandmother", "parents": ["ithamar-sprague", "sarah-steadwell"], "notes": "Born in Ogden, UT one year after the 1847 pioneer arrival; married Norton Webster Curtis Jul 7, 1867 in Salt Lake City (1880 Census Granite, UT; Find a Grave #184119640 & #115481708; Sprague Database I63598). Remarried Charles L. Wilson Sep 14, 1894.", "sources": ["https://www.findagrave.com/memorial/184119640/margaret_florence-dunn", "https://sprague.one-name.net/getperson.php?personID=I63598&tree=CSDB"]}, {"id": "ransom-curtis", "gen": 7, "line": "Curtis/Sprague", "name": "Ransom Curtis", "birth": "1807", "death": "1864, Michigan (likely)", "places": "Michigan", "status": "Likely", "relationshipToAlex": "4x Great-Grandfather", "notes": "Linked as Norton Webster Curtis's father on Find a Grave #152756. Watch for same-name conflicts (Ransom Curtis 1794-1879 NY/OH; Ransom Curtis 1803-1843 NY).", "sources": ["https://www.findagrave.com/memorial/152756/norton_webster-curtis"]}, {"id": "philena-wood", "gen": 7, "line": "Curtis/Sprague", "name": "Philena (Wood) Curtis", "birth": "1812", "death": "1880", "places": "Michigan", "status": "Likely", "relationshipToAlex": "4x Great-Grandmother", "notes": "Linked as Norton Webster Curtis's mother on Find a Grave #152756. Norton & Margaret named a daughter Philena Curtis (b. 1881).", "sources": ["https://www.findagrave.com/memorial/152756/norton_webster-curtis"]}, {"id": "ithamar-sprague", "gen": 7, "line": "Curtis/Sprague", "name": "Ithamar Thomas Sprague", "birth": "Sep 18, 1807, Oxford, Chenango County, NY", "death": "Apr 13, 1879, Bunkerville, Clark (then Lincoln) County, NV", "places": "Oxford, NY -> Winter Quarters, NE -> Ogden, UT (1847) -> Bunkerville, NV", "status": "Proven", "relationshipToAlex": "4x Great-Grandfather", "parents": ["hezekiah-sprague", "abigail-jeffers"], "notes": "Proven by Church History Biographical Database (PER-YG600RG) citing 1847 Journal History and Ogden Junction (Apr 23, 1879). Crossed the plains in the Edward Hunter/Jacob Foutz Company (Jun 19 - Oct 1, 1847); married Sarah Steadwell Sep 1848.", "sources": ["https://history.churchofjesuschrist.org/chd/individual/ithamar-thomas-sprague-1807", "https://sprague.one-name.net/familygroup.php?familyID=F199909&tree=CSDB"]}, {"id": "sarah-steadwell", "gen": 7, "line": "Curtis/Sprague", "name": "Sarah (Steadwell) Sprague", "birth": "Mar 31, 1814, Chester, Orange County, NY", "death": "Mar 18, 1894, Trenton, Cache County, UT", "places": "Chester, NY -> Ogden, UT -> Trenton/Cornish, Cache County, UT", "status": "Proven", "relationshipToAlex": "4x Great-Grandmother", "notes": "Proven spouse of Ithamar Thomas Sprague (m. Sep 1848) in Church History Biographical Database and Sprague One-Name Study (F199909).", "sources": ["https://history.churchofjesuschrist.org/chd/individual/ithamar-thomas-sprague-1807", "https://sprague.one-name.net/familygroup.php?familyID=F199909&tree=CSDB"]}, {"id": "hezekiah-sprague", "gen": 8, "line": "Curtis/Sprague", "name": "Hezekiah Sprague", "birth": "Nov 10, 1774, Buckland / Franklin, Massachusetts", "death": "After Apr 23, 1848, Salt Lake City, UT", "places": "Massachusetts -> Oxford, NY -> Michigan (mission 1844-45) -> Winter Quarters, NE -> Salt Lake City, UT (1847)", "status": "Proven", "relationshipToAlex": "5x Great-Grandfather", "parents": ["ebenezer-sprague", "lois-cross"], "notes": "Proven by Church History Biographical Database (PER-DQ59L0W). Served as a missionary in Michigan at age 69 (1844-45), crossed the plains at age 72 in the Edward Hunter/Joseph Horne Company (Jun 17 - Sep 29, 1847). Parents Ebenezer Sprague and Lois Cross explicitly stated in CHD.", "sources": ["https://history.churchofjesuschrist.org/chd/individual/hezekiah-sprague-1774?lang=eng", "https://sprague.one-name.net/familygroup.php?familyID=F199902&tree=CSDB"]}, {"id": "abigail-jeffers", "gen": 8, "line": "Curtis/Sprague", "name": "Abigail (Jeffers) Sprague", "birth": "Jul 18, 1772, Sheffield, Berkshire County, MA", "death": "Jan 22, 1847, Winter Quarters, Douglas County, NE", "places": "Sheffield, MA -> Oxford, NY -> Winter Quarters, NE", "status": "Proven", "relationshipToAlex": "5x Great-Grandmother", "notes": "Proven by Church History Biographical Database (PER-BSVLM5N), naming parents David Seth Jeffers and Susanna Bolton, marriage to Hezekiah Sprague (1793), and death Jan 22, 1847 at Winter Quarters, NE (buried Mormon Pioneer Cemetery, Omaha).", "sources": ["https://history.churchofjesuschrist.org/chd/individual/abigail-jeffers-1772?lang=eng", "https://sprague.one-name.net/familygroup.php?familyID=F199902&tree=CSDB"]}, {"id": "ebenezer-sprague", "gen": 9, "line": "Curtis/Sprague", "name": "Lt. Ebenezer Sprague", "birth": "Nov 3, 1740, Stafford, Tolland County, CT", "death": "1776, New York", "places": "Stafford, CT -> Ashfield & Buckland, MA -> New York", "status": "Proven", "relationshipToAlex": "6x Great-Grandfather", "parents": ["jonathan-sprague-1720", "susannah-bolton"], "notes": "Named as Hezekiah Sprague's father in Church History Biographical Database; married Lois Cross Mar 25, 1762 in Stafford, CT (Sprague Database F17452).", "sources": ["https://history.churchofjesuschrist.org/chd/individual/hezekiah-sprague-1774?lang=eng", "https://sprague.one-name.net/familygroup.php?familyID=F17452&tree=CSDB"]}, {"id": "lois-cross", "gen": 9, "line": "Curtis/Sprague", "name": "Lois (Cross) Sprague", "birth": "May 28, 1739, Mansfield, Tolland County, CT", "death": "After 1800", "places": "Mansfield & Stafford, CT -> Buckland, MA", "status": "Proven", "relationshipToAlex": "6x Great-Grandmother", "notes": "Named as Hezekiah Sprague's mother in Church History Biographical Database; daughter of Noah Cross and Mary Chamberlain (Sprague Database F17452).", "sources": ["https://history.churchofjesuschrist.org/chd/individual/hezekiah-sprague-1774?lang=eng", "https://sprague.one-name.net/familygroup.php?familyID=F17452&tree=CSDB"]}, {"id": "jonathan-sprague-1720", "gen": 10, "line": "Curtis/Sprague", "name": "Jonathan Sprague", "birth": "Mar 13, 1720, Hingham / Bridgewater, MA", "death": "Unknown", "places": "Massachusetts -> Stafford, CT", "status": "Likely", "relationshipToAlex": "7x Great-Grandfather", "parents": ["jonathan-sprague-1686", "lydia-leavitt"], "notes": "Linked as son of Jonathan Sprague (1686-1756) & Lydia Leavitt and father of Ebenezer Sprague (b. 1740 Stafford, CT) on WikiTree (Sprague-5094) and Sprague One-Name Study (F17452).", "sources": ["https://www.wikitree.com/wiki/Sprague-5094", "https://sprague.one-name.net/familygroup.php?familyID=F17452&tree=CSDB"]}, {"id": "susannah-bolton", "gen": 10, "line": "Curtis/Sprague", "name": "Susannah (Bolton) Sprague", "birth": "Unknown", "death": "After Mar 1775", "places": "Massachusetts / Connecticut", "status": "Likely", "relationshipToAlex": "7x Great-Grandmother", "notes": "Wife of Jonathan Sprague (b. 1720) per WikiTree Sprague-5094 and Sprague Database.", "sources": ["https://www.wikitree.com/wiki/Sprague-5094"]}, {"id": "jonathan-sprague-1686", "gen": 11, "line": "Curtis/Sprague", "name": "Jonathan Sprague", "birth": "Jul 24, 1686, Hingham, Plymouth/Suffolk, MA", "death": "Apr 10, 1756, Bridgewater, Plymouth County, MA", "places": "Hingham, MA -> Bridgewater, MA", "status": "Proven", "relationshipToAlex": "8x Great-Grandfather", "parents": ["william-sprague-1650", "deborah-lane"], "notes": "Hingham Vital Records (cited on WikiTree Sprague-150) prove birth to William & Deborah Sprague in 1686 and marriage to Lydia Leavitt May 23, 1712 in Hingham, MA.", "sources": ["https://www.wikitree.com/wiki/Sprague-150", "https://www.wikitree.com/wiki/Leavitt-25"]}, {"id": "lydia-leavitt", "gen": 11, "line": "Curtis/Sprague", "name": "Lydia (Leavitt) Sprague", "birth": "May 28, 1691, Hingham, MA", "death": "Aug 31, 1781, Hingham, MA", "places": "Hingham, MA", "status": "Proven", "relationshipToAlex": "8x Great-Grandmother", "notes": "Married Jonathan Sprague May 23, 1712 in Hingham, MA (Hingham Vital Records via WikiTree Leavitt-25).", "sources": ["https://www.wikitree.com/wiki/Leavitt-25", "https://www.wikitree.com/wiki/Sprague-150"]}, {"id": "william-sprague-1650", "gen": 12, "line": "Curtis/Sprague", "name": "William Sprague", "birth": "May 7, 1650 (bp. Jul 2, 1650), Hingham, MA", "death": "Sep 26, 1723, Providence, RI", "places": "Hingham, MA -> Providence, RI", "status": "Proven", "relationshipToAlex": "9x Great-Grandfather", "parents": ["william-sprague-1609", "millicent-eames"], "notes": "Hingham Vital Records & Lincoln's History of Hingham (cited on WikiTree Sprague-165) prove birth May 7, 1650 to William Sprague and marriage Dec 30, 1674 to Deborah Lane.", "sources": ["https://www.wikitree.com/wiki/Sprague-165"]}, {"id": "deborah-lane", "gen": 12, "line": "Curtis/Sprague", "name": "Deborah (Lane) Sprague", "birth": "Bef. Jun 20, 1652, Hingham, MA", "death": "Feb 4, 1706, Hingham, MA", "places": "Hingham, MA", "status": "Proven", "relationshipToAlex": "9x Great-Grandmother", "notes": "Daughter of Andrew and Triphany Lane; married William Sprague Dec 30, 1674 (Hingham Vital Records via WikiTree Sprague-165 & Lane-309).", "sources": ["https://www.wikitree.com/wiki/Sprague-165"]}, {"id": "william-sprague-1609", "gen": 13, "line": "Curtis/Sprague", "name": "William Sprague", "birth": "Abt. 1609, Upwey, Dorset, England", "death": "Oct 26, 1675, Hingham, Massachusetts Bay Colony", "places": "Upwey, Dorset, England -> Salem/Charlestown, MA (1629) -> Hingham, MA (1636)", "status": "Proven", "relationshipToAlex": "10x Great-Grandfather", "parents": ["edward-sprague-1577", "christian-sprague"], "notes": "Named as 'William Sprague my youngest son' in Edward Sprague's 1614 PCC will (PROB 11/124/395). Immigrated to Massachusetts Bay in 1629 with brothers Ralph and Richard; early planter of Charlestown and Hingham, MA. Married Millicent Eames by Apr 3, 1635.", "sources": ["https://www.wikitree.com/wiki/Sprague-91", "https://www.wikitree.com/wiki/Space:Will_of_Edward_Sprague_1614"]}, {"id": "millicent-eames", "gen": 13, "line": "Curtis/Sprague", "name": "Millicent (Eames) Sprague", "birth": "Abt. 1615, Fordington, Dorset, England", "death": "Feb 8, 1696, Hingham, MA", "places": "Fordington, Dorset, England -> Charlestown & Hingham, MA", "status": "Proven", "relationshipToAlex": "10x Great-Grandmother", "notes": "Daughter of Anthony Eames; married William Sprague by Apr 3, 1635 (WikiTree Eames-3 & Sprague-91).", "sources": ["https://www.wikitree.com/wiki/Eames-3", "https://www.wikitree.com/wiki/Sprague-91"]}, {"id": "edward-sprague-1577", "gen": 14, "line": "Curtis/Sprague", "name": "Edward Sprague (Fuller of Upwey)", "birth": "Abt. 1577, Dorset, England", "death": "Between Jun 6 and Oct 13, 1614, Upwey, Dorset, England", "places": "Upwey, Dorset, England", "status": "Proven", "relationshipToAlex": "11x Great-Grandfather (Furthest Proven Ancestor!)", "notes": "Prerogative Court of Canterbury Will (PROB 11/124/395, dated Jun 6, 1614, proved Oct 13, 1614) proves he was a fuller of Upwey, Dorset, husband of Christian, and father of Ralph, Alice, Edward, Richard, Christopher, and youngest son William Sprague. (Older claim that his parents were Tristram Sprague & Elizabeth Colt has been disproven.)", "sources": ["https://www.wikitree.com/wiki/Space:Will_of_Edward_Sprague_1614", "https://www.wikitree.com/wiki/Sprague-143"]}, {"id": "christian-sprague", "gen": 14, "line": "Curtis/Sprague", "name": "Christian Sprague (later Corbin)", "birth": "Abt. 1578, Dorset, England", "death": "After 1614, Dorset, England", "places": "Upwey, Dorset, England", "status": "Proven", "relationshipToAlex": "11x Great-Grandmother", "notes": "Named as wife and sole executrix in Edward Sprague's 1614 PCC will (PROB 11/124/395, probate granted Oct 13, 1614).", "sources": ["https://www.wikitree.com/wiki/Space:Will_of_Edward_Sprague_1614", "https://www.wikitree.com/wiki/Sprague-143"]}], "records": [{"Record": "England & Wales Birth Index (FreeBMD), Q4 1964, Wandsworth, Vol 5D, p. 1232", "What It Says": "Birth of Paul Archer, Oct-Dec 1964, Registration District Wandsworth, London; mother's maiden surname: Ardis.", "Who It Supports": "Paul Archer (1964-2015) & Sheila Ethel Ardis (1943-2011)", "Status": "Proven", "Source URL": "https://www.freebmd.org.uk/cgi/search.pl"}, {"Record": "Find a Grave Memorial #289964626 (Paul Archer) & #289964737 (Sheila Ethel Ardis)", "What It Says": "Paul Archer (b. Oct 1, 1964 Wandsworth, London; d. Mar 10, 2015 Palmdale, CA); mother Sheila Ethel Ardis Kuns, Rowlett, Arens, Archer (b. Mar 24, 1943 Belfast, NI; d. Feb 8, 2011 Palmdale, CA). Created by Jeffrey Krueger.", "Who It Supports": "Paul Archer & Sheila Ethel Ardis (confirmed by Alex)", "Status": "Likely", "Source URL": "https://www.findagrave.com/memorial/289964626/paul-archer"}, {"Record": "California Death Index (1940-1997) - Leonard Lasagna", "What It Says": "Leonard Lasagna, b. Jun 9, 1913 (Other Country), d. Mar 23, 1982 Los Angeles County, CA; mother's maiden surname: Gualco.", "Who It Supports": "Leonard Lasagna (1913-1982) & Eleonora Gualco", "Status": "Proven", "Source URL": "https://californiadeathrecords.com/death/leonard_lasagna_born_1913_died_1982_5964937"}, {"Record": "Find a Grave Memorial #197904441 - Leonard 'Fernando' Lasagna", "What It Says": "Born Jun 9, 1913 Silvano d'Orba, Alessandria, Piedmont, Italy; d. Mar 23, 1982 Lancaster, CA; buried Joshua Memorial Park. Links parents Ennocenso Lasagna (1882-1973) & Eleonora Gualco (1885-1958) and wife Ruth Eleanor Dunn (m. 1933).", "Who It Supports": "Leonard Lasagna, Ennocenso Lasagna, Eleonora Gualco", "Status": "Likely", "Source URL": "https://www.findagrave.com/memorial/197904441/leonard-lasagna"}, {"Record": "Ruth Eleanor (Dunn) Lasagna Obituary (Aug 2012, Chapel of the Valley / Find a Grave #101945642)", "What It Says": "Born Jul 31, 1914 Salt Lake City, UT; d. Aug 7, 2012 Lancaster, CA. Survived by children John Lasagna (Sherry), Claudia Krueger and husband John, Gordon Lasagna.", "Who It Supports": "Ruth Eleanor Dunn, Claudia (Lasagna) Krueger, John Krueger", "Status": "Proven", "Source URL": "https://www.findagrave.com/memorial/101945642/ruth-eleanor-lasagna"}, {"Record": "Salt Lake Tribune Obituary, Dec 17, 1965, p. 14B (Find a Grave #165357390)", "What It Says": "John Walker Dunn, 80, b. Oct 3, 1885 Payson, UT, d. Dec 16, 1965 Salt Lake City; retired mining/construction worker; married Margaret Curtis (d. Aug 1962); survived by sons Gerald A., John D., daughter Mrs. Ruth Lasagna (Lancaster, CA), brother Frank Dunn.", "Who It Supports": "John Walker Dunn (1885-1965), Margaret Curtis (1884-1962), Ruth Eleanor Dunn", "Status": "Proven", "Source URL": "https://www.findagrave.com/memorial/165357390/john_walker-dunn"}, {"Record": "Find a Grave Memorial #184119640 - Margaret Florence Curtis Dunn", "What It Says": "Born Jul 9, 1884 Salt Lake City, UT; d. Aug 23, 1962 Salt Lake City; daughter of Norton Webster Curtis (1841-1893) & Margaret Ann Sprague (1848-1939); married George Wilson Gates (div.) and John Walker Dunn (Dec 13, 1917, Weber, UT).", "Who It Supports": "Margaret Florence Curtis, Norton Webster Curtis, Margaret Ann Sprague", "Status": "Proven", "Source URL": "https://www.findagrave.com/memorial/184119640/margaret_florence-dunn"}, {"Record": "Find a Grave Memorial #152756 - Norton Webster Curtis (Mount Olivet Cemetery, Salt Lake City)", "What It Says": "Born 1841 Lansing, MI; d. Mar 13, 1893 Salt Lake City, UT. Civil War Veteran: enlisted Aug 16, 1861 Flat Rock, MI, Blacksmith, Co. E, 1st Michigan Cavalry (with Civil War pension index link). Parents: Ransom Curtis (1807-1864) & Philena Wood (1812-1880).", "Who It Supports": "Norton Webster Curtis (1841-1893), Ransom Curtis, Philena Wood", "Status": "Proven", "Source URL": "https://www.findagrave.com/memorial/152756/norton_webster-curtis"}, {"Record": "Sprague One-Name Study Database (I63598 / F199909 / F199902 / F17452)", "What It Says": "Traces Margaret Sprague (m. Norton W. Curtis Jul 7, 1867 Salt Lake City) -> Ithamar Thomas Sprague (1807-1879) & Sarah Steadwell (1814-1894) -> Hezekiah Sprague (1774-1847) & Abigail Jeffers (1772-1847) -> Lt. Ebenezer Sprague (1740-1776) & Lois Cross (b. 1739).", "Who It Supports": "Margaret Ann Sprague through Lt. Ebenezer Sprague", "Status": "Likely", "Source URL": "https://sprague.one-name.net/familygroup.php?familyID=F199909&tree=CSDB"}, {"Record": "Church History Biographical Database - Ithamar Thomas Sprague (PER-YG600RG)", "What It Says": "Born Sep 18, 1807; died Apr 13, 1879 (Ogden Junction Apr 23, 1879). Joined Edward Hunter/Jacob Foutz Pioneer Company Jun 19 - Oct 1, 1847; married Sarah Sally Steadwell Sep 1848.", "Who It Supports": "Ithamar Thomas Sprague (1807-1879) & Sarah Steadwell (1814-1894)", "Status": "Proven", "Source URL": "https://history.churchofjesuschrist.org/chd/individual/ithamar-thomas-sprague-1807"}, {"Record": "Church History Biographical Database - Hezekiah Sprague (PER-DQ59L0W) & Abigail Jeffers (PER-BSVLM5N)", "What It Says": "Hezekiah b. Nov 10, 1774 MA, son of Ebenezer Sprague & Lois Cross; m. Abigail Jeffers (1793, daughter of David Seth Jeffers & Susanna Bolton); mission to Michigan 1844-45; Abigail d. Jan 22, 1847 Winter Quarters, NE; Hezekiah crossed in Edward Hunter/Joseph Horne Co. Jun-Sep 1847, d. after Apr 23, 1848 Salt Lake City.", "Who It Supports": "Hezekiah Sprague, Abigail Jeffers, Ebenezer Sprague, Lois Cross", "Status": "Proven", "Source URL": "https://history.churchofjesuschrist.org/chd/individual/hezekiah-sprague-1774?lang=eng"}, {"Record": "Hingham Vital Records & Lincoln's History of Hingham (via WikiTree Sprague-150 & Sprague-165)", "What It Says": "Jonathan Sprague b. Jul 24, 1686 Hingham, MA to William & Deborah Sprague, m. Lydia Leavitt May 23, 1712; William Sprague b. May 7, 1650 Hingham to William Sprague, m. Deborah Lane Dec 30, 1674, d. Sep 26, 1723 Providence, RI.", "Who It Supports": "Jonathan Sprague (1686-1756), Lydia Leavitt, William Sprague (1650-1723), Deborah Lane", "Status": "Proven", "Source URL": "https://www.wikitree.com/wiki/Sprague-165"}, {"Record": "Prerogative Court of Canterbury Will of Edward Sprague (PROB 11/124/395, Jun 6 / Oct 13, 1614)", "What It Says": "Edward Sprague, Fuller of Upwey, Dorset, England leaves £20 to 'William Sprague my youngest son' at age 21, names older sons Ralph, Edward, Richard, Christopher, daughter Alice, and makes wife Christian sole executrix. Proved Oct 13, 1614.", "Who It Supports": "Edward Sprague (abt. 1577-1614), Christian Sprague, William Sprague (abt. 1609-1675)", "Status": "Proven", "Source URL": "https://www.wikitree.com/wiki/Space:Will_of_Edward_Sprague_1614"}, {"Record": "California Death Index (1940-1997) - Herman O Krueger", "What It Says": "Herman O Krueger, b. Nov 24, 1893 in California, d. Aug 28, 1972 in Los Angeles County, CA.", "Who It Supports": "Herman Otto Krueger (1893-1972)", "Status": "Proven", "Source URL": "https://californiadeathrecords.com/death/herman_krueger_born_1893_died_1972_4132304"}, {"Record": "California Death Index (1940-1997) - Doris Sophie Krueger", "What It Says": "Doris Sophie Krueger, b. Aug 22, 1896 (Other Country), d. Jul 11, 1986 Los Angeles County, CA; father's surname: Bargsten; mother's maiden surname: Thomforde.", "Who It Supports": "Doris Sophie (Bargsten) Krueger (1896-1986) & Bargsten/Thomforde parents", "Status": "Proven", "Source URL": "https://californiadeathrecords.com/death/doris_krueger_born_1896_died_1986_6775107"}, {"Record": "California Death Index (1940-1997) - Augusta Krueger", "What It Says": "Augusta Krueger, b. Nov 18, 1862 (Other Country), d. Feb 4, 1947 Orange County, CA; father's surname: Rosenfeldt (corrects 'Rosenthal').", "Who It Supports": "Augusta (Rosenfeldt) Krueger (1862-1947)", "Status": "Proven", "Source URL": "https://californiadeathrecords.com/death/augusta_krueger_born_1862_died_1947_680743"}, {"Record": "California Death Index (1940-1997) - Henry Herman Feiertag", "What It Says": "Henry Herman Feiertag, b. Jul 19, 1878 in Illinois, d. Jun 25, 1948 in Los Angeles County, CA; father's surname: Feiertag; mother's maiden surname: Beyer.", "Who It Supports": "Rev. Henry Herman Feiertag (1878-1948) & Feiertag/Beyer parents", "Status": "Proven", "Source URL": "https://californiadeathrecords.com/lastname/feiertag/henry"}, {"Record": "California Death Index (1940-1997) - Frieda K Feiertag", "What It Says": "Frieda K Feiertag, b. Sep 12, 1878 in Indiana, d. Dec 12, 1963 in Orange County, CA; mother's maiden surname: Rickmeye (Rickmeyer).", "Who It Supports": "Frieda Katharine (Mueller) Feiertag (1878-1963) & Mueller/Rickmeyer parents", "Status": "Proven", "Source URL": "https://californiadeathrecords.com/lastname/feiertag/frieda"}, {"Record": "WeRaise Foundation Historical Timeline (Evangelical Lutheran Sanitarium, Wheat Ridge, CO)", "What It Says": "Rev. H. H. Feiertag installed as Superintendent and Chaplain of the Wheat Ridge Lutheran Sanitarium (TB tent colony) on May 7, 1916; succeeded by Rev. E. J. Friedrich on Feb 4, 1940.", "Who It Supports": "Rev. Henry Herman Feiertag (1878-1948)", "Status": "Proven", "Source URL": "https://weraise.org/wp-content/uploads/2018/01/historical-timeline.pdf"}, {"Record": "Find a Grave Memorial #282234001 - Raymond Herman Krueger", "What It Says": "Born Nov 2, 1917 Orange, CA; d. Jul 14, 2000 Lancaster, CA. Links parents Herman Otto Krueger & Doris Sophie Bargsten, siblings Alvin John 'Antelope Al' Krueger & Evalyn Myra Krueger Stewart, and wife Frances Mary Feiertag (m. 1944). Created by Jeffrey Krueger.", "Who It Supports": "Raymond Herman Krueger (1917-2000) & Frances Mary Feiertag (1920-2013)", "Status": "Likely", "Source URL": "https://www.findagrave.com/memorial/282234001/raymond_herman-krueger"}, {"Record": "Los Angeles Times Obituary (Feb 22, 1999) & Wikipedia - Alvin 'Antelope Al' Krueger", "What It Says": "Alvin John 'Antelope Al' Krueger (Apr 3, 1919 Orange, CA - Feb 20, 1999 Lancaster, CA); USC 1939 Rose Bowl hero (4 straight catches incl. winning 19-yd TD vs Duke), 1942 NFL Champion (Redskins), WWII naval air instructor, ran a tuberculosis sanitarium in Antelope Valley; funeral at Lutheran Church of the Master, Lancaster.", "Who It Supports": "Great-uncle Alvin John 'Antelope Al' Krueger (1919-1999) — NOT John's father", "Status": "Proven", "Source URL": "https://www.latimes.com/archives/la-xpm-1999-feb-22-sp-10594-story.html"}], "places": [{"id": "upwey", "lat": 50.663, "lng": -2.467, "label": "Upwey, Dorset, England", "detail": "Gen 13–14 · Edward & William Sprague (1577–1629)", "category": "Sprague & Curtis", "era": "c. 1577 – 1629", "ancestors": "Edward Sprague (d. 1614), Christian, and son William Sprague (b. c. 1609)", "story": "Edward Sprague worked as a fuller (cloth finisher) in Upwey. His June 6, 1614 will left £20 to his youngest son William, who sailed to Massachusetts Bay in 1629.", "sourceLabel": "Will of Edward Sprague (1614, PROB 11/124/395)", "sourceUrl": "https://www.wikitree.com/wiki/Space:Will_of_Edward_Sprague_1614"}, {"id": "hingham", "lat": 42.2418, "lng": -70.8898, "label": "Hingham, Massachusetts", "detail": "Gen 11–13 · Three generations of Spragues (1636–1756)", "category": "Sprague & Curtis", "era": "1636 – 1756", "ancestors": "William Sprague (1609–1675), William (1650–1723), Jonathan (1686–1756)", "story": "Early colonial town where William Sprague settled by 1636 and where his son William and grandson Jonathan were born and married in Hingham Vital Records.", "sourceLabel": "WikiTree · William Sprague (1650–1723)", "sourceUrl": "https://www.wikitree.com/wiki/Sprague-165"}, {"id": "stafford", "lat": 41.9815, "lng": -72.2887, "label": "Stafford, CT & Buckland, MA", "detail": "Gen 8–9 · Lt. Ebenezer & Hezekiah Sprague (1740–1793)", "category": "Sprague & Curtis", "era": "1740 – 1793", "ancestors": "Lt. Ebenezer Sprague (1740–1776), Lois Cross, Hezekiah Sprague (b. 1774)", "story": "Ebenezer Sprague was born in Stafford, CT (1740), married Lois Cross there (1762), and raised Hezekiah in western Massachusetts.", "sourceLabel": "Sprague One-Name Study (F17452)", "sourceUrl": "https://sprague.one-name.net/familygroup.php?familyID=F17452&tree=CSDB"}, {"id": "winter-quarters", "lat": 41.3342, "lng": -95.9633, "label": "Winter Quarters, Nebraska", "detail": "Gen 7–8 · Pioneer winter camp (1846–1847)", "category": "Sprague & Curtis", "era": "1846 – 1847", "ancestors": "Abigail Jeffers Sprague (d. Jan 22, 1847), Hezekiah & Ithamar Sprague", "story": "Abigail Jeffers died here at age 74 during the harsh pioneer winter before Hezekiah (age 72) and Ithamar departed west in June 1847.", "sourceLabel": "Church History Biographical Database · Abigail Jeffers", "sourceUrl": "https://history.churchofjesuschrist.org/chd/individual/abigail-jeffers-1772?lang=eng"}, {"id": "flat-rock", "lat": 42.0964, "lng": -83.2927, "label": "Flat Rock & Lansing, Michigan", "detail": "Gen 6 · Norton Webster Curtis (1841–1865)", "category": "Sprague & Curtis", "era": "1841 – 1865", "ancestors": "Norton Webster Curtis (1841–1893), Ransom Curtis & Philena Wood", "story": "Norton Webster Curtis enlisted at Flat Rock, MI on Aug 16, 1861 as a Blacksmith in Company E, 1st Michigan Cavalry.", "sourceLabel": "Find a Grave #152756 · Norton Webster Curtis", "sourceUrl": "https://www.findagrave.com/memorial/152756/norton_webster-curtis"}, {"id": "salt-lake", "lat": 40.7608, "lng": -111.891, "label": "Salt Lake City, Ogden & Payson, Utah", "detail": "Gen 4–8 · Sprague, Curtis, Dunn & Lasagna hub (1847–1965)", "category": "Lasagna & Dunn", "era": "1847 – 1965", "ancestors": "Spragues, Curtises, John Walker Dunn (1885–1965), Ruth Dunn (b. 1914), Ennocenso & Eleonora Lasagna", "story": "Four family lines converged in Utah: the 1847 Sprague pioneers, Civil War veteran Norton Curtis, Payson-born miner John Walker Dunn, and Italian immigrants Ennocenso & Eleonora Lasagna.", "sourceLabel": "Salt Lake Tribune Obituary (1965) · John Walker Dunn", "sourceUrl": "https://www.findagrave.com/memorial/165357390/john_walker-dunn"}, {"id": "silvano", "lat": 44.6878, "lng": 8.6761, "label": "Silvano d'Orba, Piedmont, Italy", "detail": "Gen 4–5 · Birthplace of Leonard Lasagna (1913)", "category": "Lasagna & Dunn", "era": "1882 – 1913", "ancestors": "Leonard 'Fernando' Lasagna (b. Jun 9, 1913), Ennocenso Lasagna & Eleonora Gualco", "story": "Hilltown in Alessandria province, Piedmont, where Leonard Lasagna was born before the family emigrated to Salt Lake City and later Lancaster, CA.", "sourceLabel": "California Death Index · Leonard Lasagna", "sourceUrl": "https://californiadeathrecords.com/death/leonard_lasagna_born_1913_died_1982_5964937"}, {"id": "harsefeld", "lat": 53.4525, "lng": 9.5036, "label": "Harsefeld, Lower Saxony, Germany", "detail": "Gen 5 · Birthplace of Doris Sophie Bargsten (1896)", "category": "Krueger & Feiertag", "era": "1896", "ancestors": "Doris Sophie Bargsten (b. Aug 22, 1896); parents Bargsten & Thomforde", "story": "Northern German town near Stade where Doris Bargsten was born before emigrating to California and marrying Herman Otto Krueger.", "sourceLabel": "California Death Index · Doris Sophie Krueger", "sourceUrl": "https://californiadeathrecords.com/death/doris_krueger_born_1896_died_1986_6775107"}, {"id": "wheat-ridge", "lat": 39.7661, "lng": -105.0772, "label": "Wheat Ridge, Colorado", "detail": "Gen 4–5 · Rev. Henry Herman Feiertag (1916–1940)", "category": "Krueger & Feiertag", "era": "1916 – 1940", "ancestors": "Rev. Henry Herman Feiertag (1878–1948), Frieda Mueller, Frances Mary Feiertag (b. 1920)", "story": "Rev. H. H. Feiertag served 24 years as Superintendent and Chaplain of the Evangelical Lutheran Sanitarium for tuberculosis patients; Frances was born here in 1920.", "sourceLabel": "WeRaise Foundation Historical Timeline", "sourceUrl": "https://weraise.org/wp-content/uploads/2018/01/historical-timeline.pdf"}, {"id": "belfast-london", "lat": 51.4571, "lng": -0.191, "label": "Belfast, NI & Wandsworth, London", "detail": "Gen 2–3 · Sheila Ethel Ardis (1943) & Paul Archer (1964)", "category": "Archer & Ardis", "era": "1943 – 1964", "ancestors": "Sheila Ethel Ardis (b. Mar 24, 1943 Belfast) & Paul Archer (b. Oct 1, 1964 Wandsworth)", "story": "Sheila Ethel Ardis was born in Belfast, Northern Ireland, and gave birth to Paul Archer in Wandsworth, London in late 1964 before moving to California.", "sourceLabel": "FreeBMD · England & Wales Birth Index (Q4 1964)", "sourceUrl": "https://www.freebmd.org.uk/cgi/search.pl"}, {"id": "lancaster", "lat": 34.6868, "lng": -118.1542, "label": "Orange, Lancaster & Palmdale, California", "detail": "Gen 1–6 · All four family lines converge (1893–Present)", "category": "Krueger & Feiertag", "era": "1893 – Present", "ancestors": "Kruegers, Feiertags, Lasagnas, Sheila Ardis, Paul Archer, and Alex", "story": "Herman Otto Krueger was born in California in 1893; the Kruegers, Feiertags, Lasagnas, and Archers all settled in the Antelope Valley (Lancaster & Palmdale).", "sourceLabel": "Los Angeles Times · Al Krueger Obituary (1999)", "sourceUrl": "https://www.latimes.com/archives/la-xpm-1999-feb-22-sp-10594-story.html"}], "conflicts": ["Alvin 'Antelope Al' Krueger (1919–1999) — Great-uncle, NOT Grandpa John's father (his brother Raymond Herman Krueger is the strong lead for John's father).", "John Walker Dunn (1883–1967, NC/SC) — Different man from our John Walker Dunn (1885–1965, Payson & Salt Lake City, UT).", "Raymond Herman Krueger (1924–2005 MN; 1899–1970 WI; 1917–2015 WI) — Three different men from our Raymond Herman Krueger (1917–2000, Orange & Lancaster, CA).", "Herman Otto Krueger (1876–1929 WI; 1854–1937 Prussia) — Different men from our Herman Otto Krueger (1893–1972, CA).", "Doris Sophie Bargsten (1902–1993) — Different woman from our Doris Sophie Bargsten (b. Aug 22, 1896 Harsefeld, Germany; d. Jul 11, 1986 LA County).", "Henry Benjamin Feiertag (1860–1909 IA/CO) — Different man from Rev. Henry Herman Feiertag (1878–1948 IL/CO/CA), though both lived in Colorado.", "Frieda H. Mueller (1878–1954) — Different woman from Frieda Katharine Mueller Feiertag (1878–1963 IN/CO/Orange County, CA).", "Ransom Curtis (1794–1879 NY/OH; 1803–1843 NY) — Different men from Ransom Curtis (1807–1864, Michigan)."], "questions": [{"who": "Warm-up · Both", "text": "What are your favorite memories of growing up in Lancaster and the Antelope Valley, and how did the two of you first meet?"}, {"who": "Uncle Al · John", "text": "Did you know your uncle Alvin (\"Antelope Al\") Krueger well? What stories did the family tell about his 1939 Rose Bowl touchdown or the tuberculosis sanitarium he ran in the Antelope Valley?"}, {"who": "Grandma Ruth · Claudia", "text": "Your mom Ruth Eleanor (Dunn) Lasagna lived to be 98! What stories did she tell about growing up in Salt Lake City, or about her parents John Walker Dunn and Margaret Curtis?"}, {"who": "Dad's Italian roots · Claudia", "text": "What did your dad Leonard (\"Fernando\") Lasagna remember about being born in Silvano d'Orba, Italy, and how old was he when his family moved to Salt Lake City?"}, {"who": "Grandpa's parents · John", "text": "Can you confirm your dad's full name was <strong>Raymond Herman Krueger<\/strong> (1917–2000) and your mom was <strong>Frances Mary Feiertag<\/strong> (1920–2013)? Where and when did they get married (we saw 1944)?"}, {"who": "Wheat Ridge heritage · John", "text": "Did your mom Frances ever talk about growing up at the Wheat Ridge Lutheran Sanitarium in Colorado, where her father Rev. Henry Herman Feiertag was superintendent for 24 years?"}, {"who": "German grandparents · John", "text": "Do you remember your grandparents Herman Otto Krueger (1893–1972) and Doris Sophie Bargsten (1896–1986)? Did Doris talk about coming to California from Harsefeld, Germany, or mention her parents' first names (we found her mother's maiden name was <strong>Thomforde<\/strong>)?"}, {"who": "Great-grandparents in Orange County · John", "text": "What do you know about Herman's parents, Emil Hermann Krueger (1863–1938) and Augusta (whose death record lists her father's surname as <strong>Rosenfeldt<\/strong>, not Rosenthal)? Where in Germany were they from?"}, {"who": "Feiertag &amp; Mueller roots · John", "text": "Do you know the first names of Rev. Henry Herman Feiertag's parents (his death record lists surnames Feiertag and <strong>Beyer<\/strong>, in Illinois) or Frieda Katharine Mueller's parents (her death record lists mother's maiden name <strong>Rickmeyer<\/strong>, in Indiana)?"}, {"who": "Italian grandparents · Claudia", "text": "Did you know your paternal grandparents Ennocenso (Innocenzo) Lasagna and Eleonora Gualco in Salt Lake City? What did Ennocenso do for a living, and do you know if they came through Ellis Island?"}, {"who": "Utah pioneer roots · Claudia", "text": "Did anyone in the Dunn or Curtis family ever pass down stories about your great-grandfather <strong>Norton Webster Curtis<\/strong> serving as a Civil War blacksmith in the 1st Michigan Cavalry, or the <strong>Sprague<\/strong> pioneers who crossed the plains to Utah in 1847?"}, {"who": "John Drew Dunn · Claudia", "text": "Do you know anything about your grandfather John Walker Dunn's parents (we have his father's name as John Drew Dunn, 1852–1921, in Payson/Salt Lake City, UT, and a brother Frank Dunn)?"}, {"who": "Paul Archer &amp; Sheila Ardis · Both", "text": "What do you remember about Alex's dad Paul Archer and his mom Sheila Ethel Ardis? Do you know the first name of Paul's father (the Archer Sheila married), or how Sheila went from Belfast to London to Palmdale?"}, {"who": "Family photos &amp; papers · Both", "text": "Do you have any old family Bibles, wedding announcements, funeral programs, citizenship papers, or labeled photos from the Krueger, Feiertag, Lasagna, or Dunn families?"}, {"who": "Uncle Jeffrey's Ancestry tree · Both", "text": "Since Jeffrey Krueger has already built a big Ancestry tree and created several Find a Grave memorials, would he be willing to export a GEDCOM file or share his source notes for Raymond Krueger, Sheila Ardis, and the German/Italian lines?"}], "next": ["<strong>Paul Archer's UK GRO birth certificate<\/strong> (Q4 1964, Wandsworth, Vol. 5D, p. 1232): reveals Paul's father's full name and occupation, and would confirm or rule out the family belief that his father was named Michael. <a href=\"https://www.freebmd.org.uk/cgi/search.pl\" target=\"_blank\" rel=\"noopener\">[FreeBMD index]<\/a>", "<strong>Sheila Ethel Ardis's 1943 Belfast birth record (GRONI) &amp; 2011 California death certificate<\/strong>: unlocks the Ardis parents in Northern Ireland.", "<strong>1920, 1930, 1940 &amp; 1950 US Federal Censuses<\/strong> (free FamilySearch login): prove Raymond Krueger with Herman &amp; Doris, Frances Feiertag with Rev. Henry &amp; Frieda, and Leonard Lasagna with Ennocenso &amp; Eleonora.", "<strong>Utah State Archives death certificates<\/strong> (1921 John Drew Dunn; 1958 Eleonora Lasagna): name their parents and exact birthplaces.", "<strong>1880 US Census (Illinois &amp; Indiana)<\/strong>: identifies the given names of Henry Feiertag's (Feiertag/Beyer) and Frieda Mueller's (Mueller/Rickmeyer) parents."]};
+</script>
+<script>
+(function(){
+"use strict";
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function ext(url, label){ return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+'</a>'; }
+function statusClass(s){ return s==="Proven"?"s-proven":s==="Likely"?"s-likely":s==="Family Testimony"?"s-testimony":"s-unknown"; }
+function badge(s){ return '<span class="badge '+statusClass(s)+'">'+esc(s)+'</span>'; }
+
+/* ---------- TABS ---------- */
+var TABS = ["stories","tree","map","questions","records"];
+var mapReady = false;
+function showTab(name, push){
+  if (TABS.indexOf(name) < 0) name = "stories";
+  $$(".tab").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.tab===name ? "true":"false"); });
+  $$(".panel").forEach(function(p){ p.classList.toggle("active", p.id === (name==="map"?"map-panel":name)); });
+  if (name === "map") { initMap(); if (leafMap) setTimeout(function(){ leafMap.invalidateSize(); fitAll(); }, 60); }
+  if (name === "tree") { renderTree(); centerOnAlex(); }
+  if (push !== false && location.hash !== "#"+name) { try { history.replaceState(null, "", "#"+name); } catch(e){} }
+}
+$$(".tab").forEach(function(b){ b.addEventListener("click", function(){ showTab(b.dataset.tab); var bar = $(".tabbar"); if (window.scrollY > bar.offsetTop) window.scrollTo({top: bar.offsetTop}); }); });
+window.addEventListener("hashchange", function(){ showTab(location.hash.slice(1), false); });
+
+/* ---------- TREE ---------- */
+var PEOPLE = {}; DATA.tree.forEach(function(p){ PEOPLE[p.id] = p; });
+var LINES = [
+  {key:"archer", label:"Archer & Ardis", color:"#6b2d2a", root:"paul-archer"},
+  {key:"krueger", label:"Krueger & Feiertag", color:"#3d5578", root:"john-krueger"},
+  {key:"lasagna", label:"Lasagna & Dunn", color:"#3f6b45", root:"claudia-lasagna"}
+];
+var lineOn = {archer:true, krueger:true, lasagna:true};
+var collapsed = {}; // person id -> true means ancestors hidden
+var NW = 176, NH = 104, GX = 18, GY = 70, PADX = 30, PADY = 26, LABELW = 70;
+function setSizes(){ var m = window.innerWidth <= 700; NW = m?150:176; NH = m?96:104; GX = m?12:18; GY = m?56:70; LABELW = m?26:70; }
+
+function parentsOf(p){ return (p.parents||[]).filter(function(id){ return PEOPLE[id]; }); }
+function lineOfRoot(id){ for (var i=0;i<LINES.length;i++) if (LINES[i].root===id) return LINES[i].key; return null; }
+
+// layout: returns {w, items:[{id,x,y}], links:[]}
+function layout(id, depth){
+  var p = PEOPLE[id];
+  var lk = lineOfRoot(id);
+  var hidden = collapsed[id] || (lk && !lineOn[lk]);
+  var pars = hidden ? [] : parentsOf(p);
+  var kids = pars.map(function(pid){ return layout(pid, depth+1); });
+  var kidsW = kids.reduce(function(s,k){ return s+k.w; }, 0) + Math.max(0, kids.length-1)*GX;
+  var w = Math.max(NW, kidsW);
+  var items = [{id:id, x:(w-NW)/2, y:0, depth:depth, hasParents:parentsOf(p).length>0, hidden:hidden, lineKey:lk}];
+  var links = [];
+  var off = (w-kidsW)/2;
+  kids.forEach(function(k, i){
+    k.items.forEach(function(it){ items.push({id:it.id, x:it.x+off, y:it.y-(NH+GY), depth:it.depth, hasParents:it.hasParents, hidden:it.hidden, lineKey:it.lineKey}); });
+    k.links.forEach(function(l){ links.push({x1:l.x1+off, y1:l.y1-(NH+GY), x2:l.x2+off, y2:l.y2-(NH+GY), st:l.st}); });
+    // link from parent card bottom-center to this card top-center
+    var pc = k.items[0];
+    links.push({x1: pc.x+off+NW/2, y1: pc.y-(NH+GY)+NH, x2: (w)/2, y2: 0, st: PEOPLE[pc.id].status, couple: kids.length>1 ? (i===0?"L":"R") : null});
+    off += k.w + GX;
+  });
+  return {w:w, items:items, links:links, couple: kids.length>1};
+}
+function datesOf(p){
+  var b = p.birth||"", d = p.death||"";
+  if (b==="Living" && d==="Living") return "Living";
+  if (b==="Unknown" && d==="Unknown") return "Dates unknown";
+  var by = (b.match(/\b(1[5-9]\d\d|20\d\d)\b/)||[])[1] || (b==="Unknown"?"":b);
+  var dy = d==="Living" ? "living" : ((d.match(/\b(1[5-9]\d\d|20\d\d)\b/)||[])[1] || "");
+  if (/^After/i.test(d)) dy = "aft. " + dy;
+  return (by||"?") + (dy ? " – " + dy : "");
+}
+var treeZoom = 1, treeFirst = true;
+function renderTree(){
+  setSizes();
+  var L = layout("alex-archer", 0);
+  var maxDepth = L.items.reduce(function(m,it){ return Math.max(m, it.depth); }, 0);
+  var W = L.w + PADX*2 + LABELW, H = (maxDepth+1)*NH + maxDepth*GY + PADY*2;
+  var baseY = H - PADY - NH; // y of depth 0 top
+  var canvas = $("#treeCanvas");
+  canvas.style.width = W+"px"; canvas.style.height = H+"px";
+  var html = '<svg class="links" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">';
+  function X(x){ return x + PADX + LABELW; }
+  function Y(it){ return baseY - it.depth*(NH+GY); }
+  // generation labels
+  for (var g=0; g<=maxDepth; g++){
+    html += '';
+  }
+  L.links.forEach(function(l){
+    var x1 = X(l.x1), y1 = baseY - 0 + 0;
+    // recompute using absolute: l.y are relative to subtree root; convert: absolute y = baseY_of_root + l.y ... simpler: store depth instead
+  });
+  canvas.innerHTML = "";
+  // Build with depth info: recompute absolute coords from items
+  var pos = {};
+  L.items.forEach(function(it){ pos[it.id] = {x: X(it.x), y: baseY - it.depth*(NH+GY), it: it}; });
+  var svg = '<svg class="links" aria-hidden="true">';
+  // draw links: child -> each parent
+  L.items.forEach(function(it){
+    var p = PEOPLE[it.id];
+    if (it.hidden) return;
+    parentsOf(p).forEach(function(pid){
+      var a = pos[it.id], b = pos[pid]; if (!b) return;
+      var x1 = a.x+NW/2, y1 = a.y, x2 = b.x+NW/2, y2 = b.y+NH;
+      var my = (y1+y2)/2;
+      var st = PEOPLE[pid].status;
+      var cls = st==="Family Testimony" ? "ft" : (st==="Likely" ? "lk" : "");
+      svg += '<path class="'+cls+'" d="M'+x1+' '+y1+' C'+x1+' '+my+' '+x2+' '+my+' '+x2+' '+y2+'"/>';
+    });
+  });
+  svg += '</svg>';
+  var out = svg;
+  for (var gg=0; gg<=maxDepth; gg++){
+    var lab = gg===0 ? "Alex" : "Gen "+(gg+1);
+    out += '<div class="gen-label" style="top:'+(baseY - gg*(NH+GY) + NH/2 - 8)+'px">'+lab+'</div>';
+  }
+  L.items.forEach(function(it){
+    var p = PEOPLE[it.id], q = pos[it.id];
+    var stc = "st-" + (p.status==="Family Testimony"?"testimony":p.status.toLowerCase());
+    out += '<div class="tnode '+stc+(p.id==="alex-archer"?" alex":"")+'" style="left:'+q.x+'px;top:'+q.y+'px" data-id="'+p.id+'" role="button" tabindex="0" aria-label="'+esc(p.name)+'">';
+    out += '<span class="nm">'+esc(p.name)+'</span><span class="dt">'+esc(datesOf(p))+'</span><span class="rl">'+esc(shortRel(p))+'</span>';
+    if (p.id!=="alex-archer") out += badge(p.status); else out += badge(p.status);
+    if (it.hasParents) {
+      var lk = it.lineKey;
+      if (!(lk)) out += '<button class="tog" data-toggle="'+p.id+'" aria-label="'+(it.hidden?"Show":"Hide")+' ancestors of '+esc(p.name)+'">'+(it.hidden?"+":"−")+'</button>';
+      else out += '<button class="tog" data-line="'+lk+'" aria-label="Fold or unfold the '+lk+' line">'+(it.hidden?"+":"−")+'</button>';
+    }
+    out += '</div>';
+  });
+  canvas.innerHTML = out;
+  $$(".tnode", canvas).forEach(function(n){ n.style.width = NW+"px"; });
+  $$(".gen-label", canvas).forEach(function(n){ if (LABELW < 40) n.style.display = "none"; });
+  applyZoom();
+  if (treeFirst) { treeFirst = false; centerOnAlex(); }
+  // line toggles
+  var lt = $("#lineToggles");
+  lt.innerHTML = '<span class="lbl">Lines</span>' + LINES.map(function(l){
+    return '<button class="pill" data-line="'+l.key+'" aria-pressed="'+(lineOn[l.key]?"true":"false")+'"><span class="dot" style="background:'+l.color+'"></span>'+l.label+'</button>';
+  }).join("");
+}
+function shortRel(p){
+  var r = p.relationshipToAlex || "";
+  return r.split(" (")[0];
+}
+$("#treeCanvas").addEventListener("click", function(e){
+  var tg = e.target.closest("[data-toggle]");
+  if (tg){ e.stopPropagation(); var id = tg.dataset.toggle; collapsed[id] = !collapsed[id]; renderTree(); return; }
+  var ln = e.target.closest("[data-line]");
+  if (ln){ e.stopPropagation(); lineOn[ln.dataset.line] = !lineOn[ln.dataset.line]; renderTree(); return; }
+  var n = e.target.closest(".tnode");
+  if (n) openDetail(n.dataset.id);
+});
+$("#treeCanvas").addEventListener("keydown", function(e){
+  if ((e.key==="Enter"||e.key===" ") && e.target.classList.contains("tnode")){ e.preventDefault(); openDetail(e.target.dataset.id); }
+});
+$("#lineToggles").addEventListener("click", function(e){
+  var b = e.target.closest("[data-line]"); if (!b) return;
+  lineOn[b.dataset.line] = !lineOn[b.dataset.line]; renderTree();
+});
+$("#expandAll").addEventListener("click", function(){ collapsed = {}; lineOn = {archer:true, krueger:true, lasagna:true}; renderTree(); });
+$("#collapseRecent").addEventListener("click", function(){
+  collapsed = {}; ["john-krueger","claudia-lasagna","sheila-ardis","michael-archer"].forEach(function(id){ collapsed[id] = true; });
+  lineOn = {archer:true, krueger:true, lasagna:true}; renderTree();
+});
+
+function applyZoom(){
+  var c = $("#treeCanvas");
+  var w = parseFloat(c.style.width), h = parseFloat(c.style.height);
+  var z = $("#treeZoomWrap");
+  if (!z) { z = document.createElement("div"); z.id = "treeZoomWrap"; z.className = "tree-zoomwrap"; c.parentNode.insertBefore(z, c); z.appendChild(c); }
+  c.style.transformOrigin = "0 0";
+  c.style.transform = "scale("+treeZoom+")";
+  z.style.width = (w*treeZoom)+"px"; z.style.height = (h*treeZoom)+"px";
+}
+function centerOnAlex(){
+  var n = $('.tnode[data-id="alex-archer"]'); if (!n) return;
+  var s = $("#treeScroll");
+  var cx = (parseFloat(n.style.left) + NW/2) * treeZoom;
+  s.scrollLeft = Math.max(0, cx - s.clientWidth/2);
+  s.scrollTop = s.scrollHeight;
+}
+$("#zoomIn").addEventListener("click", function(){ treeZoom = Math.min(1.4, +(treeZoom+0.15).toFixed(2)); applyZoom(); centerOnAlex(); });
+$("#zoomOut").addEventListener("click", function(){ treeZoom = Math.max(0.4, +(treeZoom-0.15).toFixed(2)); applyZoom(); centerOnAlex(); });
+$("#findAlex").addEventListener("click", function(){ centerOnAlex(); });
+var rsz; window.addEventListener("resize", function(){ clearTimeout(rsz); rsz = setTimeout(function(){ if ($("#tree").classList.contains("active")) { renderTree(); centerOnAlex(); } }, 200); });
+
+var dlg = $("#detail");
+function srcLabel(u){
+  try { var h = new URL(u).hostname.replace(/^www\./,""); 
+    if (h.indexOf("findagrave")>=0) return "Find a Grave memorial";
+    if (h.indexOf("freebmd")>=0) return "FreeBMD · England & Wales index";
+    if (h.indexOf("californiadeathrecords")>=0) return "California Death Index";
+    if (h.indexOf("churchofjesuschrist")>=0) return "Church History Biographical Database";
+    if (h.indexOf("wikitree")>=0) return "WikiTree";
+    if (h.indexOf("one-name")>=0) return "Sprague One-Name Study";
+    if (h.indexOf("weraise")>=0) return "WeRaise Foundation timeline (PDF)";
+    return h;
+  } catch(e){ return u; }
+}
+function openDetail(id){
+  var p = PEOPLE[id]; if (!p) return;
+  var h = '<button class="close" aria-label="Close" onclick="this.closest(\'dialog\').close()">×</button>';
+  h += '<div class="dh">'+badge(p.status)+'<h3 id="detailName">'+esc(p.name)+'</h3><div style="color:var(--ink2)">'+esc(p.relationshipToAlex)+' · Generation '+p.gen+'</div></div>';
+  h += '<div class="db"><dl>';
+  h += '<dt>Born</dt><dd>'+esc(p.birth)+'</dd><dt>Died</dt><dd>'+esc(p.death)+'</dd>';
+  h += '<dt>Places</dt><dd>'+esc((p.places||"").replace(/->/g,"→"))+'</dd>';
+  var pars = parentsOf(p);
+  if (pars.length) h += '<dt>Parents</dt><dd>'+pars.map(function(x){ return esc(PEOPLE[x].name); }).join(" &amp; ")+'</dd>';
+  h += '</dl><p style="margin:0 0 10px">'+esc(p.notes)+'</p>';
+  if (p.sources && p.sources.length) h += '<div class="sources">Sources<ol>'+p.sources.map(function(u){ return '<li>'+ext(u, srcLabel(u))+'</li>'; }).join("")+'</ol></div>';
+  else if (p.status==="Family Testimony") h += '<div class="sources">Source: family testimony (no record yet).</div>';
+  h += '</div>';
+  dlg.innerHTML = h;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+}
+dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
+
+/* ---------- MAP ---------- */
+var PLACES = DATA.places;
+var leafMap = null, markers = {}, selectedPlace = PLACES[0].id, mapInitTried = false;
+function pinIcon(n, sel, dim){
+  return L.divIcon({className:"", html:'<div class="pin'+(sel?" sel":"")+(dim?" dim":"")+'"><span>'+n+'</span></div>', iconSize:[32,32], iconAnchor:[16,32], popupAnchor:[0,-30]});
+}
+function spreadPins(){
+  if (!leafMap) return;
+  PLACES.forEach(function(p){ markers[p.id].setLatLng([p.lat,p.lng]); });
+  var pts = PLACES.map(function(p,i){ var pt = leafMap.latLngToLayerPoint([p.lat,p.lng]); return {p:p, i:i, x:pt.x, y:pt.y, ox:0, oy:0}; });
+  var parent = pts.map(function(_,i){ return i; });
+  function find(i){ while (parent[i]!==i){ parent[i]=parent[parent[i]]; i=parent[i]; } return i; }
+  for (var a=0;a<pts.length;a++) for (var b=a+1;b<pts.length;b++){
+    if (Math.abs(pts[a].x-pts[b].x) < 34 && Math.abs(pts[a].y-pts[b].y) < 36) parent[find(a)] = find(b);
+  }
+  var groups = {};
+  pts.forEach(function(q,i){ var r = find(i); (groups[r] = groups[r]||[]).push(q); });
+  Object.keys(groups).forEach(function(k){
+    var g = groups[k]; if (g.length < 2) return;
+    g.sort(function(a,b){ return a.x-b.x || a.i-b.i; });
+    var cx = g.reduce(function(s,q){ return s+q.x; },0)/g.length;
+    var cy = g.reduce(function(s,q){ return s+q.y; },0)/g.length;
+    var step = 36;
+    g.forEach(function(q, j){
+      var tx, ty;
+      if (g.length <= 4) { tx = cx + (j-(g.length-1)/2)*step; ty = cy + (j%2 ? 10 : -10); }
+      else { var ang = -Math.PI/2 + j*2*Math.PI/g.length; var r = step*g.length/(2*Math.PI) + 6; tx = cx + r*Math.cos(ang); ty = cy + r*Math.sin(ang); }
+      q.ox = tx - q.x; q.oy = ty - q.y;
+    });
+  });
+  pts.forEach(function(q){
+    var m = markers[q.p.id]; if (!m) return;
+    m.setLatLng(leafMap.layerPointToLatLng([q.x+q.ox, q.y+q.oy]));
+  });
+}
+function fitAll(){ if (!leafMap) return; leafMap.fitBounds(PLACES.map(function(p){ return [p.lat,p.lng]; }), {padding:[30,30]}); }
+function initMap(){
+  if (mapInitTried) return; mapInitTried = true;
+  var layout = $("#mapLayout");
+  if (typeof L === "undefined") { layout.classList.add("map-offline"); renderPlaceList(); return; }
+  try {
+    leafMap = L.map("map", {scrollWheelZoom:false, worldCopyJump:true});
+    var tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'});
+    var errs = 0, oks = 0;
+    tiles.on("tileerror", function(){ errs++; if (oks===0 && errs>=4) { layout.classList.add("map-offline"); renderPlaceList(); } });
+    tiles.on("tileload", function(){ oks++; });
+    tiles.addTo(leafMap);
+    PLACES.forEach(function(p, i){
+      var m = L.marker([p.lat,p.lng], {icon: pinIcon(i+1, p.id===selectedPlace), title: p.label, alt: p.label}).addTo(leafMap);
+      m.on("click", function(){ selectPlace(p.id, true); });
+      markers[p.id] = m;
+    });
+    fitAll();
+    spreadPins();
+    leafMap.on("zoomend", spreadPins);
+  } catch(e) { layout.classList.add("map-offline"); renderPlaceList(); }
+}
+function renderPlaceList(){
+  $("#placeList").innerHTML = PLACES.map(function(p,i){ return '<li><button data-place="'+p.id+'"><span class="n">'+(i+1)+'</span><span><b>'+esc(p.label)+'</b><small>'+esc(p.era)+' · '+esc(p.detail)+'</small></span></button></li>'; }).join("");
+}
+$("#placeList").addEventListener("click", function(e){ var b = e.target.closest("[data-place]"); if (b) selectPlace(b.dataset.place, false); });
+function renderPlaceCard(){
+  var p = PLACES.filter(function(x){ return x.id===selectedPlace; })[0] || PLACES[0];
+  var i = PLACES.indexOf(p);
+  $("#placeCard").innerHTML = '<span class="chip era">Stop '+(i+1)+' of '+PLACES.length+' · '+esc(p.era)+'</span>'+
+    '<h3>'+esc(p.label)+'</h3><p style="margin:0">'+esc(p.story)+'</p>'+
+    '<dl><dt>Line</dt><dd>'+esc(p.category)+'</dd><dt>Generation</dt><dd>'+esc(p.detail)+'</dd><dt>Ancestors</dt><dd>'+esc(p.ancestors)+'</dd>'+
+    '<dt>Source</dt><dd>'+ext(p.sourceUrl, p.sourceLabel)+'</dd></dl>';
+}
+function renderTimeline(){
+  $("#timeline").innerHTML = PLACES.map(function(p,i){
+    var gen = (p.detail.split("·")[0]||"").trim();
+    return '<button class="tl-item" data-place="'+p.id+'" aria-pressed="'+(p.id===selectedPlace)+'"><span class="e">'+esc(p.era)+'</span><span class="n">'+(i+1)+'</span><span class="p">'+esc(p.label)+'</span><span class="g">'+esc(gen)+'</span></button>';
+  }).join("");
+}
+$("#timeline").addEventListener("click", function(e){ var b = e.target.closest("[data-place]"); if (b) selectPlace(b.dataset.place, true); });
+function selectPlace(id, fly){
+  selectedPlace = id;
+  var p = PLACES.filter(function(x){ return x.id===id; })[0];
+  renderPlaceCard(); renderTimeline();
+  if (leafMap && p){
+    PLACES.forEach(function(q,i){ markers[q.id].setIcon(pinIcon(i+1, q.id===id)); });
+    spreadPins();
+    if (fly) leafMap.flyTo([p.lat,p.lng], Math.max(leafMap.getZoom(), 5), {duration:.8});
+  }
+  if (window.innerWidth <= 860 && fly) { var c = $("#placeCard"); if (c.getBoundingClientRect().top > window.innerHeight-80) c.scrollIntoView({behavior:"smooth", block:"nearest"}); }
+}
+renderPlaceCard(); renderTimeline();
+
+/* ---------- RECORDS ---------- */
+var recSt = "All";
+function renderRecords(){
+  var q = $("#recSearch").value.trim().toLowerCase();
+  var rows = DATA.records.map(function(r,i){ r._n = i+1; return r; }).filter(function(r){
+    if (recSt!=="All" && r["Status"]!==recSt) return false;
+    if (!q) return true;
+    return (r["Record"]+" "+r["What It Says"]+" "+r["Who It Supports"]+" "+r["Status"]).toLowerCase().indexOf(q)>=0;
+  });
+  $("#recBody").innerHTML = rows.length ? rows.map(function(r){
+    return '<tr><td class="rn">'+r._n+'</td>'+
+      '<td><a class="rec-link" href="'+esc(r["Source URL"])+'" target="_blank" rel="noopener">'+esc(r["Record"])+'</a></td>'+
+      '<td data-l="What it says">'+esc(r["What It Says"])+'</td>'+
+      '<td data-l="Who it supports">'+esc(r["Who It Supports"])+'</td>'+
+      '<td data-l="Status">'+badge(r["Status"])+'</td></tr>';
+  }).join("") : '<tr><td colspan="5" style="text-align:center;padding:26px;color:var(--muted)">No records match that search.</td></tr>';
+  $("#recCount").textContent = rows.length + " of " + DATA.records.length + " records";
+}
+$("#recSearch").addEventListener("input", renderRecords);
+$("#recFilter").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  recSt = b.dataset.st;
+  $$("#recFilter button").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
+  renderRecords();
+});
+renderRecords();
+$("#conflictList").innerHTML = DATA.conflicts.map(function(c){ var i = c.indexOf(" — "); return i>0 ? '<li><b>'+esc(c.slice(0,i))+'</b>'+esc(c.slice(i))+'</li>' : '<li>'+esc(c)+'</li>'; }).join("");
+
+/* ---------- QUESTIONS ---------- */
+$("#qList").innerHTML = DATA.questions.map(function(q){ return '<li><div><span class="who">'+esc(q.who)+'</span><p>'+q.text+'</p></div></li>'; }).join("");
+$("#nextList").innerHTML = DATA.next.map(function(n){ return '<li>'+n+'</li>'; }).join("");
+
+/* ---------- INIT ---------- */
+renderTree();
+showTab(location.hash.slice(1) || "stories", false);
+window.addEventListener("resize", function(){ if (leafMap) leafMap.invalidateSize(); });
+})();
+</script>
+</body>
+</html>
